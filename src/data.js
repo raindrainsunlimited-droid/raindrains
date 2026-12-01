@@ -854,7 +854,7 @@ faqs: [
     q: 'Will your heavy excavation equipment destroy my yard, driveway, or landscape?',
     a: 'Many homeowners dread hiring an excavation contractor because massive dump trucks and standard wheeled backhoes leave deep, destructive ruts across grass and crack established concrete. We protect your property by intentionally operating compact, high-flotation rubber-track machinery (like specialized mini-excavators and skid steers). These continuous rubber tracks spread the machine’s weight evenly across a large surface area, giving us maximum pushing and lifting power while leaving an exceptionally light footprint that preserves your topsoil and turf.'
   }
-],,
+],
     areaList: {
       eyebrow: 'Neighborhoods',
       heading: 'Local Neighborhoods & Subdivisions We Serve',
