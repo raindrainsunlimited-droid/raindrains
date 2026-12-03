@@ -715,6 +715,76 @@ ${pageHero({ eyebrow: 'Contact', title: 'Get Your Free Estimate', lead: 'Tell us
   page('contact-1', layout({ title: 'Contact Rain Drains - Drainage Services Virginia Beach, Chesapeake, Virginia & North Carolina', description: 'Request your free on-site drainage estimate from Rain Drains. Call 757-807-0080 or send us your details — we usually reply the same day.', path: '/contact-1/', content, jsonLdExtra: [breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact-1/' }])] }))
 }
 
+// ---------- Custom 404 page ----------
+function notFoundPage() {
+  const content = `
+${pageHero({
+  eyebrow: '404 Error — Page Not Found',
+  title: 'Looks like this page has gone down the drain!',
+  lead: 'The page you are looking for may have moved, been renamed, or no longer exists. Let\'s get you back on track.',
+})}
+
+<section class="section">
+  <div class="wrap detail-grid">
+
+    <div class="detail-body">
+      <h2>Let\'s help you find what you need</h2>
+
+      <p>Rain Drains provides professional drainage design and installation across southeastern Virginia and northeastern North Carolina. You can use the links below to continue exploring our website.</p>
+
+      <ul class="detail-bullets">
+        <li>${icon('check', 18)} <a href="/">Return to the homepage</a></li>
+        <li>${icon('check', 18)} <a href="/services-1/">Explore our drainage services</a></li>
+        <li>${icon('check', 18)} <a href="/service-areas/">View our service areas</a></li>
+        <li>${icon('check', 18)} <a href="/about-us-1/">Learn more about Rain Drains</a></li>
+        <li>${icon('check', 18)} <a href="/contact-1/">Contact our team</a></li>
+      </ul>
+
+      <div class="btns" style="margin-top:26px">
+        <a class="btn btn-primary btn-lg" href="/">
+          Back to Homepage
+        </a>
+        <a class="btn btn-ghost btn-lg" href="/services-1/">
+          Explore Services
+        </a>
+      </div>
+    </div>
+
+    <aside class="sidebar-card">
+      <h3>Need help with a drainage issue?</h3>
+
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px">
+        Talk with our team about your property and request a free, no-obligation estimate.
+      </p>
+
+      <a class="btn btn-green btn-block"
+         href="/contact-1/"
+         style="margin-bottom:10px">
+        Get a Free Estimate
+      </a>
+
+      <a class="btn btn-ghost btn-block"
+         style="color:var(--navy);border-color:var(--border)"
+         href="tel:${SITE.phoneTel}">
+        Call ${SITE.phone}
+      </a>
+    </aside>
+
+  </div>
+</section>
+
+${ctaSection()}
+`
+  return layout({
+    title: 'Page Not Found (404) | Rain Drains',
+    description: 'The page you are looking for could not be found. Explore Rain Drains drainage services or contact our team for a free estimate.',
+    path: '/404.html',
+    content,
+  })
+    .replace(/<link rel="canonical"[^>]*>\s*/i, '')
+    .replace('</head>', '<meta name="robots" content="noindex, nofollow">\n</head>')
+}
+
 // ---------- Sitemap & robots ----------
 function allPageSlugs() {
   const staticSlugs = ['', 'about-us-1', 'services-1', 'service-areas', 'past-projects', 'faq', 'blog', 'contact-1']
@@ -783,6 +853,8 @@ function main() {
   blogPostPages()
   faqPage()
   contactPage()
+
+  write('404.html', notFoundPage())
 
   // static assets
   mkdirSync(join(DIST, 'css'), { recursive: true })
