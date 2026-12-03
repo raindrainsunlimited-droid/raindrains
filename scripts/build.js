@@ -156,10 +156,10 @@ function homePage() {
     <div class="section-head">
       <span class="eyebrow">Video</span>
       <h2 style="margin:16px 0 14px">Meet Rain Drains</h2>
-      <p class="lead">Our intro video from the Home Show — a quick look at who we are and the work we do.</p>
+      <p class="lead">A quick look at who we are and the work we do.</p>
       <div class="rule"></div>
     </div>
-    ${youtubeFacade({ id: 't5ZvPqzxyPA', label: 'Rain Drains Home Show intro video', thumbAlt: 'Rain Drains Home Show intro video' })}
+    ${youtubeFacade({ id: 't5ZvPqzxyPA', label: 'Rain Drains intro video', thumbAlt: 'Rain Drains intro video' })}
   </div>
 </section>
 
