@@ -26,6 +26,21 @@
     q.addEventListener('click', function () { q.closest('.faq-item').classList.toggle('open') })
   })
 
+  document.querySelectorAll('.yt-facade').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-yt-id')
+      var iframe = document.createElement('iframe')
+      iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0'
+      iframe.title = btn.getAttribute('aria-label') || 'YouTube video'
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
+      iframe.allowFullscreen = true
+      btn.innerHTML = ''
+      btn.appendChild(iframe)
+      btn.disabled = true
+      btn.style.cursor = 'default'
+    })
+  })
+
   var gal = document.querySelectorAll('.gal-item')
   var lightbox = document.getElementById('lightbox')
   if (gal.length && lightbox) {

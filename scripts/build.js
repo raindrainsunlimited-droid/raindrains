@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { SITE, SERVICES, AREAS, REVIEWS, FAQS, PROCESS_STEPS, PAST_PROJECTS, CARE_GUIDE_URL, BLOG_POSTS, AREA_SERVICES } from '../src/data.js'
-import { layout, quoteForm, footer, header, pageScripts, ctaSection, pageHero, jsonLd, head, gtmNoscript, faqJsonLd, serviceJsonLd, breadcrumbJsonLd, articleJsonLd } from '../src/partials.js'
+import { layout, quoteForm, footer, header, pageScripts, ctaSection, pageHero, jsonLd, head, gtmNoscript, faqJsonLd, serviceJsonLd, breadcrumbJsonLd, articleJsonLd, youtubeFacade } from '../src/partials.js'
 import { icon, iconFilled } from '../src/icons.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -148,6 +148,18 @@ function homePage() {
       </div>
     </div>
     <div id="estimate">${quoteForm()}</div>
+  </div>
+</section>
+
+<section class="section bg-surface">
+  <div class="wrap" style="max-width:860px">
+    <div class="section-head">
+      <span class="eyebrow">Video</span>
+      <h2 style="margin:16px 0 14px">Meet Rain Drains</h2>
+      <p class="lead">Our intro video from the Home Show — a quick look at who we are and the work we do.</p>
+      <div class="rule"></div>
+    </div>
+    ${youtubeFacade({ id: 't5ZvPqzxyPA', label: 'Rain Drains Home Show intro video', thumbAlt: 'Rain Drains Home Show intro video' })}
   </div>
 </section>
 

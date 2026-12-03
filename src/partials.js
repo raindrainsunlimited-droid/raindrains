@@ -231,6 +231,13 @@ export function footer() {
 <a class="callbar" href="tel:${SITE.phoneTel}">📞 Call Now — ${SITE.phone}</a>`
 }
 
+export function youtubeFacade({ id, label, thumbAlt }) {
+  return `<button type="button" class="yt-facade" data-yt-id="${id}" aria-label="Play video${label ? ': ' + label : ''}">
+  <img src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" alt="${thumbAlt || 'Video thumbnail'}" loading="lazy" width="1280" height="720">
+  <span class="yt-facade-play">${icon('youtube', 34)}</span>
+</button>`
+}
+
 export function pageScripts() {
   return `<script src="/js/main.js" defer></script>`
 }
