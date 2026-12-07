@@ -34,8 +34,11 @@ export function head({ title, description, path = '/', image }) {
 <meta property="og:image" content="${imgUrl}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${imgUrl}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/img/logo.png">
+<link rel="icon" type="image/svg+xml" href="/raindrainsva-favicon.svg">
+<link rel="apple-touch-icon" href="/raindrainsva-favicon.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/raindrainsva-favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/raindrainsva-favicon-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/raindrainsva-favicon-512x512.png">
 <meta name="google-site-verification" content="hAlc-N_muGrgFons8ufbOZDhNmlflaO32Vm4UJo75Q8" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
