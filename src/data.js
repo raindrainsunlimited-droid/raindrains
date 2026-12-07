@@ -11,7 +11,7 @@ export const SITE = {
   postalCode: '23322',
   license: 'VA Lic. 2705198697',
   rating: 5.0,
-  reviewCount: 105,
+  reviewCount: 118,
   reviewCountDisplay: '100+',
   year: 2026,
   googleReviewsUrl: 'https://share.google/X7ZOL8DGKSsuZ2Xfe',
