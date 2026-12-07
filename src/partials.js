@@ -171,6 +171,38 @@ export function breadcrumbJsonLd(items) {
   }
 }
 
+
+export function personJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': 'https://raindrainsva.com/about-us-1/#bryson-goforth',
+    name: 'Bryson Goforth',
+    url: 'https://raindrainsva.com/about-us-1/',
+    jobTitle: 'Owner',
+    description: 'U.S. Navy veteran with a background in nuclear propulsion. Old Dominion University graduate with a degree in Engineering. NDS Certified Professional Drainage Contractor with over 18 years of experience in the engineering field.',
+    worksFor: {
+      '@type': 'HomeAndConstructionBusiness',
+      '@id': 'https://raindrainsva.com/#business',
+      name: 'Rain Drains',
+      url: 'https://raindrainsva.com/'
+    },
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: 'Old Dominion University'
+    },
+    hasCredential: {
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: 'certification',
+      name: 'NDS Certified Professional Drainage Contractor',
+      recognizedBy: {
+        '@type': 'Organization',
+        name: 'NDS'
+      }
+    }
+  }
+}
+
 export function aboutPageJsonLd() {
   const businessId = SITE.domain + '/#business'
   const personId = SITE.domain + '/about-us-1/#bryson-goforth'
