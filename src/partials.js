@@ -124,7 +124,6 @@ function businessJsonLd() {
     email: SITE.email,
     image: SITE.domain + '/img/hero-lawn.jpg',
     address: { '@type': 'PostalAddress', addressLocality: SITE.addressLocality, addressRegion: SITE.addressRegion, postalCode: SITE.postalCode, addressCountry: 'US' },
-    aggregateRating: { '@type': 'AggregateRating', ratingValue: SITE.rating, reviewCount: SITE.reviewCount },
     areaServed: AREAS.map((a) => ({ '@type': 'City', name: a.name })),
     makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name } })),
     sameAs: SOCIAL.map((s) => s.url),
