@@ -171,6 +171,92 @@ export function breadcrumbJsonLd(items) {
   }
 }
 
+export function aboutPageJsonLd() {
+  const businessId = SITE.domain + '/#business'
+  const personId = SITE.domain + '/about-us-1/#bryson-goforth'
+
+  return {
+    '@type': 'AboutPage',
+    '@id': SITE.domain + '/about-us-1/#aboutpage',
+    name: 'About Us — Rain Drains',
+    url: SITE.domain + '/about-us-1/',
+    mainEntity: {
+      '@type': 'HomeAndConstructionBusiness',
+      '@id': businessId,
+      name: 'Rain Drains',
+      image: SITE.domain + '/img/logo.png',
+      logo: SITE.domain + '/img/logo.png',
+      url: SITE.domain + '/',
+      telephone: SITE.phone,
+      email: SITE.email,
+      description: 'Veteran-owned professional drainage design and installation contractor serving Hampton Roads, southeastern Virginia, and northeastern North Carolina.',
+      foundingDate: '2019',
+      founder: {
+        '@type': 'Person',
+        '@id': personId,
+        name: 'Bryson Goforth',
+        url: SITE.domain + '/about-us-1/',
+        jobTitle: 'Owner',
+        description: 'U.S. Navy veteran with a background in nuclear propulsion. Old Dominion University graduate with a degree in Engineering. NDS Certified Professional Drainage Contractor with over 18 years of experience in the engineering field.',
+        worksFor: {
+          '@id': businessId
+        },
+        alumniOf: {
+          '@type': 'CollegeOrUniversity',
+          name: 'Old Dominion University'
+        },
+        hasCredential: {
+          '@type': 'EducationalOccupationalCredential',
+          credentialCategory: 'certification',
+          name: 'NDS Certified Professional Drainage Contractor',
+          recognizedBy: {
+            '@type': 'Organization',
+            name: 'NDS'
+          }
+        }
+      },
+      hasCredential: [
+        {
+          '@type': 'EducationalOccupationalCredential',
+          credentialCategory: 'license',
+          name: 'Virginia Licensed Landscaping Service Contractor',
+          identifier: '2705198697',
+          recognizedBy: {
+            '@type': 'Organization',
+            name: 'Commonwealth of Virginia'
+          }
+        },
+        {
+          '@type': 'EducationalOccupationalCredential',
+          credentialCategory: 'certification',
+          name: 'NDS Certified Professional Drainage Contractor',
+          recognizedBy: {
+            '@type': 'Organization',
+            name: 'NDS'
+          }
+        }
+      ],
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '505 Wood Nymph Lane',
+        addressLocality: 'Chesapeake',
+        addressRegion: 'VA',
+        postalCode: SITE.postalCode,
+        addressCountry: 'US'
+      },
+      sameAs: [
+        'https://www.facebook.com/RainDrainsLLC',
+        'https://www.instagram.com/raindrainsva?igsh=YTJ0eWwxYTFyZWF3',
+        'https://www.youtube.com/channel/UC9PVz8xYLHmUYex5pLhV40g',
+        'https://www.yelp.com/biz/rain-drains-chesapeake',
+        'https://www.google.com/maps?cid=1747587203649334257',
+        'https://www.bing.com/maps?ss=id.local_ypid%3A%22YNCE3AFF4B4CE8CB34%22',
+        'https://www.thumbtack.com/va/chesapeake/landscape-grading-contractors/rain-drains-llc/service/561255466262691845'
+      ]
+    }
+  }
+}
+
 export function jsonLd(extra = []) {
   const data = { '@context': 'https://schema.org', '@graph': [businessJsonLd(), ...extra] }
   return `<script type="application/ld+json">${JSON.stringify(data)}</script>`
