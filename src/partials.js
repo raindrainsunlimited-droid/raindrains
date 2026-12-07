@@ -115,19 +115,59 @@ function businessJsonLd() {
     })
     .filter(Boolean)
   return {
-    '@type': 'HomeAndConstructionBusiness',
-    '@id': SITE.domain + '/#business',
-    name: SITE.name,
-    description: `Professional French drains, yard grading and drainage installation across Chesapeake, Virginia Beach, Norfolk and northeastern NC. Veteran owned. Free estimates. 5.0★ from ${SITE.reviewCountDisplay} reviews.`,
-    url: SITE.domain + '/',
-    telephone: SITE.phone,
-    email: SITE.email,
-    image: SITE.domain + '/img/hero-lawn.jpg',
-    address: { '@type': 'PostalAddress', addressLocality: SITE.addressLocality, addressRegion: SITE.addressRegion, postalCode: SITE.postalCode, addressCountry: 'US' },
-    areaServed: AREAS.map((a) => ({ '@type': 'City', name: a.name })),
-    makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name } })),
-    sameAs: SOCIAL.map((s) => s.url),
-    openingHoursSpecification,
+  '@type': 'HomeAndConstructionBusiness',
+  'additionalType': 'https://schema.org/GeneralContractor',
+  'name': 'Rain Drains',
+  'image': 'https://img1.wsimg.com/isteam/ip/3f558a44-eb54-4745-b4e2-579b81e8d6d2/Rain%20Drains%20-%20Final.jpg/:/rs=w:2320,h:1606',
+  'description': 'Custom drainage systems, French drains, and yard grading services for residential and commercial properties across southeastern Virginia and northeastern North Carolina.',
+  'url': 'https://raindrainsva.com/',
+  'telephone': '757-807-0080',
+  'priceRange': '$',
+  'address': {
+    '@type': 'PostalAddress',
+    'addressLocality': 'Chesapeake',
+    'addressRegion': 'VA',
+    'postalCode': '23322',
+    'addressCountry': 'US'
+  },
+  'areaServed': [
+    { '@type': 'City', 'name': 'Chesapeake, VA' },
+    { '@type': 'City', 'name': 'Virginia Beach, VA' },
+    { '@type': 'City', 'name': 'Norfolk, VA' },
+    { '@type': 'City', 'name': 'Portsmouth, VA' },
+    { '@type': 'City', 'name': 'Hampton, VA' },
+    { '@type': 'City', 'name': 'Newport News, VA' },
+    { '@type': 'City', 'name': 'Suffolk, VA' },
+    { '@type': 'City', 'name': 'Currituck County, NC' },
+    { '@type': 'City', 'name': 'Camden County, NC' }
+  ],
+  'hasOfferCatalog': {
+    '@type': 'OfferCatalog',
+    'name': 'Drainage & Grading Services',
+    'itemListElement': [
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'French Drain Installation' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Lawn Drainage' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Downspout Extensions' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Concrete Drains' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Grading Service', 'name': 'Grading Services' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Outdoor Sump Pumps' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Waterproofing Service', 'name': 'Exterior Waterproofing' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Culvert Pipe Installation' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Grading Service', 'name': 'Gravel Driveways' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Excavation Service', 'name': 'Trenching Service' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Excavation Service', 'name': 'Landscape Excavation' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Pool Liner Protection' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drain Cleaning Service', 'name': 'Hydrojet Cleanout' } }
+    ]
+  },
+  'sameAs': [
+    'https://www.facebook.com/RainDrainsLLC',
+    'https://www.instagram.com/raindrainsva?igsh=YTJ0eWwxYTFyZWF3',
+    'https://www.youtube.com/channel/UC9PVz8xYLHmUYex5pLhV40g',
+    'https://www.yelp.com/biz/rain-drains-chesapeake',
+    'https://www.google.com/maps?cid=1747587203649334257',
+    'https://www.bing.com/maps?ss=id.local_ypid%3A%22YNCE3AFF4B4CE8CB34%22'
+  ]
   }
 }
 
