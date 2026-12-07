@@ -864,6 +864,18 @@ function main() {
   if (existsSync(join(ROOT, 'src/favicon.svg'))) {
     cpSync(join(ROOT, 'src/favicon.svg'), join(DIST, 'favicon.svg'))
   }
+  if (existsSync(join(ROOT, 'src/raindrainsva-favicon.svg'))) {
+    cpSync(join(ROOT, 'src/raindrainsva-favicon.svg'), join(DIST, 'raindrainsva-favicon.svg'))
+  }
+  if (existsSync(join(ROOT, 'src/raindrainsva-favicon-96x96.png'))) {
+    cpSync(join(ROOT, 'src/raindrainsva-favicon-96x96.png'), join(DIST, 'raindrainsva-favicon-96x96.png'))
+  }
+  if (existsSync(join(ROOT, 'src/raindrainsva-favicon-192x192.png'))) {
+    cpSync(join(ROOT, 'src/raindrainsva-favicon-192x192.png'), join(DIST, 'raindrainsva-favicon-192x192.png'))
+  }
+  if (existsSync(join(ROOT, 'src/raindrainsva-favicon-512x512.png'))) {
+    cpSync(join(ROOT, 'src/raindrainsva-favicon-512x512.png'), join(DIST, 'raindrainsva-favicon-512x512.png'))
+  }
   if (existsSync(join(ROOT, 'src/img'))) {
     cpSync(join(ROOT, 'src/img'), join(DIST, 'img'), { recursive: true })
   }
