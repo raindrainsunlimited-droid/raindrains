@@ -174,7 +174,6 @@ export function breadcrumbJsonLd(items) {
 
 export function personJsonLd() {
   return {
-    '@context': 'https://schema.org',
     '@type': 'Person',
     '@id': 'https://raindrainsva.com/about-us-1/#bryson-goforth',
     name: 'Bryson Goforth',
