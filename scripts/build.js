@@ -793,12 +793,30 @@ function allPageSlugs() {
 }
 
 function sitemapXml() {
+  // Generate the build date in YYYY-MM-DD format
+  const lastmod = new Date().toISOString().split('T')[0]
+
   const urls = allPageSlugs().map((slug) => {
     const path = slug === '' ? '/' : `/${slug}/`
-    return `  <url><loc>${SITE.domain}${path}</loc></url>`
+
+    return `  <url>
+    <loc>${SITE.domain}${path}</loc>
+    <lastmod>${lastmod}</lastmod>
+  </url>`
   })
-  const blogUrls = BLOG_POSTS.map((p) => `  <url><loc>${SITE.domain}/blog/${p.slug}/</loc></url>`)
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls, ...blogUrls].join('\n')}\n</urlset>\n`
+
+  const blogUrls = BLOG_POSTS.map((p) => {
+    return `  <url>
+    <loc>${SITE.domain}/blog/${p.slug}/</loc>
+    <lastmod>${lastmod}</lastmod>
+  </url>`
+  })
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${[...urls, ...blogUrls].join('\n')}
+</urlset>
+`
 }
 
 function robotsTxt() {
