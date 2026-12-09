@@ -404,6 +404,192 @@ ${ctaSection()}
   page('sitemap', layout({ title: 'Sitemap | Rain Drains — Veteran Owned Drainage Contractor', description: "Explore the Rain Drains sitemap to find drainage services, service areas, and resources from Bryson Goforth, Hampton Roads\' NDS Certified drainage contractor.", path: '/sitemap/', content, image: '/img/bryson.jpg', jsonLdExtra: [breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Sitemap', path: '/sitemap/' }])] }))
 }
 
+// ---------- Privacy Policy ----------
+function privacyPolicyPage() {
+  const content = `
+${pageHero({
+  eyebrow: 'privacy policy',
+  title: 'Privacy Policy | Rain Drains',
+  lead: 'Learn how Rain Drains collects, uses, and protects your personal information when you visit our website or contact us through our estimate form.'
+})}
+
+<section class="section">
+  <div class="wrap detail-grid">
+    <div class="detail-body">
+
+      <p><strong>Last updated: December 8, 2026</strong></p>
+
+      <p>This privacy policy explains how Rain Drains ("we", "us", "our") collects, uses, and protects your personal information when you visit <a href="https://raindrainsva.com/">raindrainsva.com</a> or contact us through our estimate form.</p>
+
+      <h2>1. What We Collect</h2>
+
+      <p>We only collect personal information when you choose to give it to us.</p>
+
+      <p><strong>Through the estimate request form,</strong> we may collect:</p>
+
+      <ul class="detail-bullets">
+        <li>${icon('check', 18)}Your name</li>
+        <li>${icon('check', 18)}Phone number</li>
+        <li>${icon('check', 18)}Email address</li>
+        <li>${icon('check', 18)}Street address or property address (so we can schedule an on-site visit)</li>
+        <li>${icon('check', 18)}A description of your drainage problem (the notes you type in the form)</li>
+      </ul>
+
+      <p><strong>When you contact us directly,</strong> by phone (<a href="tel:7578070080">757-807-0080</a>) or email (<a href="mailto:bryson@raindrainsva.com">bryson@raindrainsva.com</a>), we keep a record of your name and contact details as part of scheduling and job management.</p>
+
+      <p>We do not collect payment card numbers, Social Security numbers, or government-issued ID.</p>
+
+      <h2>2. How We Use Your Information</h2>
+
+      <p>We use the information you submit to:</p>
+
+      <ul class="detail-bullets">
+        <li>${icon('check', 18)}Respond to your estimate request and answer questions</li>
+        <li>${icon('check', 18)}Schedule and confirm on-site assessments and work appointments</li>
+        <li>${icon('check', 18)}Send job-related communications such as appointment reminders or follow-up notes</li>
+      </ul>
+
+      <p><strong>We do not sell, rent, or trade your personal information to any third party.</strong> We do not use your information for advertising profiling or share it with data brokers.</p>
+
+      <p>We keep your information for as long as it takes to complete your project, and for a reasonable period after that for our records. If you ask us to delete it, we will. See Section 5.</p>
+
+      <h2>3. Analytics and Cookies</h2>
+
+      <p>Our website uses two third-party analytics tools.</p>
+
+      <h3>Google Analytics 4 (GA4)</h3>
+
+      <p>We use Google Analytics to understand how visitors use our site: which pages are visited, how long people spend on them, and how they arrived. GA4 uses cookies to collect this data. The data is aggregated and does not identify you personally.</p>
+
+      <p>You can opt out by installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics Opt-out Browser Add-on</a> or by adjusting your browser's cookie settings.</p>
+
+      <p>Google's privacy policy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a></p>
+
+      <h3>Crazy Egg</h3>
+
+      <p>We use <a href="https://www.crazyegg.com/privacy" target="_blank" rel="noopener noreferrer">Crazy Egg</a> to understand how visitors use our website through heatmaps and session recordings. We use this information only to improve our website.</p>
+
+      <p>Session recordings capture mouse movements, clicks, scrolling, and keyboard input on the pages you visit. They may also capture what you type into form fields. Crazy Egg also collects your approximate location, browser type, and IP address. IP addresses are stored in anonymized form, and recordings are not linked to named individuals.</p>
+
+      <h3>Cookie Types We Use</h3>
+
+      table class="detail-table" border="!" cellpadding="12" cellspacing="0" style="margin:12px 0;">
+        <thead>
+          <tr>
+            <th scope="col">Cookie Type</th>
+            <th scope="col">Purpose</th>
+            <th scope="col">Set By</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Analytics</td>
+            <td>Counts visits and page views</td>
+            <td>Google Analytics</td>
+          </tr>
+          <tr>
+            <td>Session recording</td>
+            <td>Records mouse activity and clicks</td>
+            <td>Crazy Egg</td>
+          </tr>
+          <tr>
+            <td>Functional</td>
+            <td>Remembers form state</td>
+            <td>GoDaddy Website Builder</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>No advertising or cross-site tracking cookies are intentionally set by Rain Drains.</p>
+
+      <h2>4. Third-Party Services</h2>
+
+      <h3>Markate</h3>
+
+      <p>Estimate requests submitted through our form are processed through Markate, a field service management platform we use for job requests and scheduling. When you submit a form, your name, contact details, and job description are sent to Markate's servers.</p>
+
+      <p>Markate is a service provider. It is not permitted to use your data for its own purposes.</p>
+
+      <p>Markate's privacy policy: <a href="https://markate.com/privacy-policy" target="_blank" rel="noopener noreferrer nofollow">markate.com/privacy-policy</a></p>
+
+      <h3>Website Hosting</h3>
+
+      <p>Our website is served through a third-party hosting provider. As part of normal operations, our host may process technical data such as IP addresses and server access logs.</p>
+
+      <p>This data is used for security and uptime monitoring only. It is not linked to your personal identity.</p>
+
+      <p>The third-party services listed above are those we are aware of that receive personal data you provide to us.</p>
+
+      <h2>5. Your Choices</h2>
+
+      <h3>Request Deletion of Your Data</h3>
+
+      <p>To request deletion of your data, email <a href="mailto:bryson@raindrainsva.com?subject=Data%20deletion%20request">bryson@raindrainsva.com</a> with the subject line <strong>"Data deletion request"</strong>. Include the name and contact details you used when you submitted your request. We will respond to deletion requests within a reasonable timeframe, typically within 30 days.</p>
+
+      <h3>Request a Copy of Your Data</h3>
+
+      <p>To request a copy of your data, email the same address. We will respond within 30 days.</p>
+
+      <h3>Opt Out of Analytics Cookies</h3>
+
+      <p>To opt out of analytics cookies, use the opt-out links in Section 3, or block third-party cookies in your browser settings.</p>
+
+      <p>We do not use your information for unsolicited marketing. You will not receive promotional emails or texts from us unless you have explicitly requested them.</p>
+
+      <h2>6. Contact Us</h2>
+
+      <p>If you have questions about this policy or how we handle your information, contact us at:</p>
+
+      <p>
+        <strong>Rain Drains</strong><br>
+        Phone: <a href="tel:7578070080">757-807-0080</a><br>
+        Email: <a href="mailto:bryson@raindrainsva.com">bryson@raindrainsva.com</a><br>
+        Hours: Monday to Friday, 7 AM to 5 PM; Saturday by appointment
+      </p>
+
+      <p><a href="/contact-1/">Contact Us</a></p>
+
+      <p><strong>VA Contractors License:</strong> 2705198697</p>
+
+      <h2>Changes to This Policy</h2>
+
+      <p>We may update this policy from time to time. When we do, we will update the date at the top of this page. We will email you only if we make a material change to how we use your data.</p>
+
+    </div>
+
+    <aside class="sidebar-card">
+      <img src="/img/bryson.jpg" alt="Bryson Goforth, owner of Rain Drains" loading="lazy" style="border-radius:var(--r-md);width:100%;height:auto;display:block;margin-bottom:18px" width="768" height="1364">
+
+      <h3>Talk to Bryson</h3>
+
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px">Free on-site estimates, no obligation.</p>
+
+      <a class="btn btn-green btn-block" href="/contact-1/" style="margin-bottom:10px">Get a Free Estimate</a>
+
+      <a class="btn btn-ghost btn-block" style="color:var(--navy);border-color:var(--border)" href="tel:${SITE.phoneTel}">Call ${SITE.phone}</a>
+    </aside>
+
+  </div>
+</section>
+
+${ctaSection()}
+`
+
+  page('privacy-policy', layout({
+    title: 'Privacy Policy | Rain Drains — Hampton Roads Drainage Contractor',
+    description: 'Read the Rain Drains Privacy Policy to learn how we collect, use, and protect personal information, including information submitted through our estimate form.',
+    path: '/privacy-policy/',
+    content,
+    image: '/img/bryson.jpg',
+    jsonLdExtra: [
+      breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Privacy Policy', path: '/privacy-policy/' }
+      ])
+    ]
+  }))
+}
+
 // ---------- Services index ----------
 function servicesIndexPage() {
   const cards = SERVICES.map((s) => `
