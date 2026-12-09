@@ -1167,6 +1167,11 @@ ${svcLines}
 ## Service Areas
 ${areaLines}
 
+## Virginia Beach Services
+- https://raindrainsva.com/virginia-beach/french-drains/: French drain installation in Virginia Beach, VA
+- https://raindrainsva.com/virginia-beach/pool-liner-repair/: Pool liner repair and Linerlock drainage system in Virginia Beach, VA
+- https://raindrainsva.com/virginia-beach/land-grading/: Land grading and yard leveling in Virginia Beach, VA
+
 ## Blog
 ${BLOG_POSTS.map((p) => `- [${p.title}](${SITE.domain}/blog/${p.slug}/): ${p.excerpt}`).join('\n')}
 `
