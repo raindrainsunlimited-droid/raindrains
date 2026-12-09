@@ -37,7 +37,7 @@ function careGuideCallout() {
         <h3>Every installation comes with a Care Guide</h3>
         <p>A free, plain-English guide to keeping your new drainage system working for decades — what to check, what to avoid, and who to call if something ever looks off.</p>
       </div>
-      <a class="btn btn-primary resource-btn" href="${CARE_GUIDE_URL}" download>Download Care Guide (PDF) ?</a>
+      <a class="btn btn-primary resource-btn" href="${CARE_GUIDE_URL}" download>Download Care Guide (PDF) →</a>
     </div>
   </div>
 </section>
@@ -69,7 +69,7 @@ function processSection() {
 function reviewsSection(heading = 'What our neighbors say') {
   const revHtml = REVIEWS.map((r) => `
   <div class="rev">
-    <div class="stars">?????</div>
+    <div class="stars">★★★★★</div>
     <p>“${r.text}”</p>
     <div class="who"><strong>${r.name}</strong><span>${r.when}</span></div>
   </div>`).join('')
@@ -79,13 +79,13 @@ function reviewsSection(heading = 'What our neighbors say') {
     <div class="section-head">
       <span class="eyebrow">Reviews</span>
       <h2 style="margin:16px 0 14px">${heading}</h2>
-      <div class="rating-hero"><span class="big">${SITE.rating}</span><div><div class="stars" style="font-size:20px">?????</div><div style="color:var(--text-muted);font-size:14.5px;font-weight:600">Based on ${SITE.reviewCountDisplay} verified reviews</div></div></div>
+      <div class="rating-hero"><span class="big">${SITE.rating}</span><div><div class="stars" style="font-size:20px">★★★★★</div><div style="color:var(--text-muted);font-size:14.5px;font-weight:600">Based on ${SITE.reviewCountDisplay} verified reviews</div></div></div>
       <div class="rule"></div>
     </div>
     <div class="grid-3">${revHtml}</div>
     <div style="text-align:center;margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-      <a class="btn btn-ghost" style="color:var(--navy);border-color:var(--border)" href="${SITE.googleReviewsUrl}" target="_blank" rel="noopener">Read all our reviews on Google ?</a>
-      <a class="btn btn-green" href="${SITE.googleWriteReviewUrl}" target="_blank" rel="noopener">Leave Us a Review ?</a>
+      <a class="btn btn-ghost" style="color:var(--navy);border-color:var(--border)" href="${SITE.googleReviewsUrl}" target="_blank" rel="noopener">Read all our reviews on Google →</a>
+      <a class="btn btn-green" href="${SITE.googleWriteReviewUrl}" target="_blank" rel="noopener">Leave Us a Review →</a>
     </div>
   </div>
 </section>
@@ -94,7 +94,6 @@ function reviewsSection(heading = 'What our neighbors say') {
 
 // ---------- Home ----------
 function homePage() {
-
 const homeFaqs = [
   {
     q: 'What areas does Rain Drains LLC serve for drainage installation?',
@@ -162,7 +161,7 @@ const homeFaqHtml = `
     <div class="svc-body">
       <h3>${s.name}</h3>
       <p>${s.short}</p>
-      <span class="svc-link">Learn more ?</span>
+      <span class="svc-link">Learn more →</span>
     </div>
   </a>`).join('')
 
@@ -183,9 +182,9 @@ const homeFaqHtml = `
   <div class="hero-overlay"></div>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <div class="hero-trust"><span class="stars">?????</span><span>${SITE.rating} from ${SITE.reviewCountDisplay} reviews · Veteran Owned</span></div>
+      <div class="hero-trust"><span class="stars">★★★★★</span><span>${SITE.rating} from ${SITE.reviewCountDisplay} reviews · Veteran Owned</span></div>
       <h1>Expert Drainage Solutions in Virginia for Residential & Commercial Properties</h1>
-      <h2>Hampton Roads' Premier Drainage Contractor</h2>
+      <h2 style="color:#fff; font-size:20px; line-height:1.08; margin-bottom:18px;">Hampton Roads' Premier Drainage Contractor</h2>
       <p>Professional drainage design and installation for residential, commercial and pool properties across southeastern Virginia and northeastern North Carolina.</p>
       <p class="hero-areas">Virginia Beach · Chesapeake · Norfolk · Portsmouth · Suffolk · Hampton &amp; more</p>
       <div class="hero-btns">
@@ -201,14 +200,14 @@ const homeFaqHtml = `
         <h2>Drainage solutions for every kind of property</h2>
         <p class="lead">Excess water isn't just a nuisance — it's a threat to the integrity, safety and value of your property. We design and install systems that move it somewhere else.</p>
         <div class="grid-4">${miniGridShort}</div>
-        <a class="hero-whatwedo-link" href="/services-1/">View all 14 services ?</a>
+        <a class="hero-whatwedo-link" href="/services-1/">View all 14 services →</a>
       </div>
       <div class="guar hero-guar">
         <span class="eyebrow" style="background:rgba(255,255,255,.18);color:#fff">Our Promise</span>
         <h2 style="margin:16px 0 0">100% Satisfaction Guarantee</h2>
         <p style="margin-top:16px">Craftsmanship and quality are our promise to you — backed by a lifetime warranty on select installed pipe systems.</p>
         <ul><li>Free, no-obligation on-site estimates</li><li>Lifetime warranty on select installed pipe systems</li><li>Smooth-wall piping designed to last a lifetime</li><li>Permits researched and obtained for you</li><li>NDS Certified Professional Drainage Contractor</li><li>DPOR Licensed Landscape Service Contractor (License No. ${SITE.license.replace('VA Lic. ', '')})</li><li><a class="inline-link" href="${CARE_GUIDE_URL}" download>Care Guide</a> supplied with every installation</li></ul>
-        <p style="margin-top:16px"Rain Drains LLC designs and installs engineered drainage systems that keep Virginia homes and commercial properties dry, stable, and protected from standing water. Our Chesapeake-based team solves the water problems that low-lying Hampton Roads properties face after every heavy storm, from french drainage installation to yard and land grading services.</p>
+        <p style="margin-top:16px">Rain Drains LLC designs and installs engineered drainage systems that keep Virginia homes and commercial properties dry, stable, and protected from standing water. Our Chesapeake-based team solves the water problems that low-lying Hampton Roads properties face after every heavy storm, from french drainage installation to yard and land grading services.</p>
       </div>
     </div>
     <div id="estimate">${quoteForm()}</div>
@@ -244,7 +243,7 @@ const homeFaqHtml = `
       <div class="rule"></div>
       <h2 style="margin:16px 0 14px">Signs Your Property Needs Professional Drainage Improvements</h2>
       <p class="lead">Water that remains on your lawn more than 24 to 48 hours after rain is a clear sign your property needs professional drainage work. Other warning signs include soil washing out of garden beds, a damp crawl space, water entering the garage during storms, and a pool liner that wrinkles or lifts after heavy rain.</p>
-      <p><a class="btn btn-green" href="/services-1/">Explore Our Drainage Services</a></p>
+      <p style="margin-top:20px;"><a class="btn btn-green" href="/services-1/">Explore Our Drainage Services</a></p>
     </div>
   </div>
 </section>
@@ -256,7 +255,7 @@ const homeFaqHtml = `
       <div class="rule"></div>
       <h2 style="margin:16px 0 14px">Why Choose Rain Drains LLC?</h2>
       <p class="lead">Rain Drains LLC approaches every project with an engineering mindset rather than a one-size-fits-all installation. Each system is planned around your property’s soil, slope, and water sources so it keeps working for years. Customers rate the team 4.9 stars for clear communication, on-time completion, and dependable workmanship.</p>
-      <p><a class="btn btn-green" href="/about-us-1/">Learn More About Rain Drains</a></p>
+      <p style="margin-top:20px;"><a class="btn btn-green" href="/about-us-1/">Learn More About Rain Drains</a></p>
     </div>
   </div>
 </section>
@@ -286,19 +285,17 @@ ${reviewsSection()}
       <div class="rule"></div>
       <h2 style="margin:16px 0 14px">Serving Homeowners and Businesses Across Virginia</h2>
       <p class="lead">Rain Drains LLC is located in Chesapeake, VA, and serves residential and commercial properties throughout Virginia Beach and the surrounding Hampton Roads region. Request your free on-site estimate today and see how an engineered drainage system can keep your property dry through every storm season.</p>
-      <p><a class="btn btn-green" href="/service-areas/">Explore Our Service Areas</a></p>
+      <p style="margin-top:20px;"><a class="btn btn-green" href="/service-areas/">Explore Our Service Areas</a></p>
     </div>
   </div>
 </section>
-
-${homeFaqHtml}
 
 ${ctaSection()}
 `
   page('', `<!doctype html>
 <html lang="en">
 <head>
-${head({ title: "Rain Drains - Outdoor & French Drainage Installation Experts, Yard & Land Grading Services Virginia Beach & Chesapeake, Serving Southeastern VA & Northeastern NC", description: `Professional French drains, yard grading and drainage installation across Chesapeake, Virginia Beach, Norfolk and northeastern NC. Veteran owned. Free estimates. 5.0? from ${SITE.reviewCountDisplay} reviews.`, path: '/' })}
+${head({ title: "Rain Drains - Outdoor & French Drainage Installation Experts, Yard & Land Grading Services Virginia Beach & Chesapeake, Serving Southeastern VA & Northeastern NC", description: `Professional French drains, yard grading and drainage installation across Chesapeake, Virginia Beach, Norfolk and northeastern NC. Veteran owned. Free estimates. 5.0★ from ${SITE.reviewCountDisplay} reviews.`, path: '/' })}
 ${jsonLd([faqJsonLd(homeFaqs)])}
 </head>
 <body>
@@ -327,7 +324,7 @@ ${pageHero({ eyebrow: 'About Us', title: 'A humble company born out of service t
         <li>${icon('check', 18)} ODU Engineering graduate, 18+ years in the field</li>
         <li>${icon('check', 18)} NDS Certified Professional Drainage Contractor</li>
         <li>${icon('check', 18)} Licensed Landscaping Service Contractor, Virginia (2705198697)</li>
-        <li>${icon('check', 18)} Fully insured, ${SITE.rating}? from ${SITE.reviewCountDisplay} reviews</li>
+        <li>${icon('check', 18)} Fully insured, ${SITE.rating}★ from ${SITE.reviewCountDisplay} reviews</li>
       </ul>
     </div>
     <aside class="sidebar-card">
@@ -413,7 +410,7 @@ function servicesIndexPage() {
     <div class="svc-body">
       <h3>${s.name}</h3>
       <p>${s.short}</p>
-      <span class="svc-link">Learn more ?</span>
+      <span class="svc-link">Learn more →</span>
     </div>
   </a>`).join('')
   const content = `
@@ -580,7 +577,7 @@ ${ctaSection(s.cta?.heading || `Ready to solve your ${s.name.toLowerCase()} prob
     const svcPath = `/${s.slug}/`
     const svcJsonLdExtra = [breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services-1/' }, { name: s.name, path: svcPath }]), serviceJsonLd(s, svcPath)]
     if (s.faqs && s.faqs.length) svcJsonLdExtra.push(faqJsonLd(s.faqs))
-    page(s.slug, layout({ title: s.seoTitle || `${s.name} | Rain Drains — Hampton Roads`, description: `${s.short} Serving Chesapeake, Virginia Beach, Norfolk & Hampton Roads. Free estimates, ${SITE.rating}? rated.`, path: svcPath, content, image: s.image?.src, jsonLdExtra: svcJsonLdExtra }))
+    page(s.slug, layout({ title: s.seoTitle || `${s.name} | Rain Drains — Hampton Roads`, description: `${s.short} Serving Chesapeake, Virginia Beach, Norfolk & Hampton Roads. Free estimates, ${SITE.rating}★ rated.`, path: svcPath, content, image: s.image?.src, jsonLdExtra: svcJsonLdExtra }))
   }
 }
 
@@ -761,7 +758,7 @@ function blogIndexPage() {
       <span class="blog-card-date">${formatBlogDate(p.date)}</span>
       <h3>${p.title}</h3>
       <p>${p.excerpt}</p>
-      <span class="svc-link">Read more ?</span>
+      <span class="svc-link">Read more →</span>
     </div>
   </a>`).join('')
   const content = `
@@ -927,30 +924,12 @@ function allPageSlugs() {
 }
 
 function sitemapXml() {
-  // Generate the build date in YYYY-MM-DD format
-  const lastmod = new Date().toISOString().split('T')[0]
-
   const urls = allPageSlugs().map((slug) => {
     const path = slug === '' ? '/' : `/${slug}/`
-
-    return `  <url>
-    <loc>${SITE.domain}${path}</loc>
-    <lastmod>${lastmod}</lastmod>
-  </url>`
+    return `  <url><loc>${SITE.domain}${path}</loc></url>`
   })
-
-  const blogUrls = BLOG_POSTS.map((p) => {
-    return `  <url>
-    <loc>${SITE.domain}/blog/${p.slug}/</loc>
-    <lastmod>${lastmod}</lastmod>
-  </url>`
-  })
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...urls, ...blogUrls].join('\n')}
-</urlset>
-`
+  const blogUrls = BLOG_POSTS.map((p) => `  <url><loc>${SITE.domain}/blog/${p.slug}/</loc></url>`)
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls, ...blogUrls].join('\n')}\n</urlset>\n`
 }
 
 function robotsTxt() {
@@ -962,7 +941,7 @@ function llmsTxt() {
   const areaLines = AREAS.map((a) => `- [${a.name}, ${a.state}](${SITE.domain}/${a.slug}/)`).join('\n')
   return `# ${SITE.name}
 
-> Veteran-owned drainage contractor serving southeastern Virginia and northeastern North Carolina. French drains, yard grading, downspout extensions, sump pumps, and related drainage and excavation services. NDS Certified Professional Drainage Contractor, licensed and insured in Virginia (${SITE.license}). ${SITE.rating}? rating from ${SITE.reviewCountDisplay} reviews.
+> Veteran-owned drainage contractor serving southeastern Virginia and northeastern North Carolina. French drains, yard grading, downspout extensions, sump pumps, and related drainage and excavation services. NDS Certified Professional Drainage Contractor, licensed and insured in Virginia (${SITE.license}). ${SITE.rating}★ rating from ${SITE.reviewCountDisplay} reviews.
 
 Phone: ${SITE.phone}
 Email: ${SITE.email}
