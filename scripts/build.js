@@ -1162,6 +1162,7 @@ function main() {
   homePage()
   aboutPage()
   sitemapPage() // Add this line
+  privacyPolicyPage() // Add this line
   servicesIndexPage()
   servicePages()
   serviceAreasIndexPage()
