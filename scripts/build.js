@@ -435,7 +435,7 @@ ${pageHero({
         <li>${icon('check', 18)}A description of your drainage problem (the notes you type in the form)</li>
       </ul>
 
-      <p><strong>When you contact us directly,</strong> by phone (<a href="tel:7578070080">757-807-0080</a>) or email (<a href="mailto:bryson@raindrainsva.com">bryson@raindrainsva.com</a>), we keep a record of your name and contact details as part of scheduling and job management.</p>
+      <p style="margin-top:12px;"><strong>When you contact us directly,</strong> by phone (<a href="tel:7578070080">757-807-0080</a>) or email (<a href="mailto:bryson@raindrainsva.com">bryson@raindrainsva.com</a>), we keep a record of your name and contact details as part of scheduling and job management.</p>
 
       <p>We do not collect payment card numbers, Social Security numbers, or government-issued ID.</p>
 
@@ -449,7 +449,7 @@ ${pageHero({
         <li>${icon('check', 18)}Send job-related communications such as appointment reminders or follow-up notes</li>
       </ul>
 
-      <p><strong>We do not sell, rent, or trade your personal information to any third party.</strong> We do not use your information for advertising profiling or share it with data brokers.</p>
+      <p style="margin-top:12px;"><strong>We do not sell, rent, or trade your personal information to any third party.</strong> We do not use your information for advertising profiling or share it with data brokers.</p>
 
       <p>We keep your information for as long as it takes to complete your project, and for a reasonable period after that for our records. If you ask us to delete it, we will. See Section 5.</p>
 
@@ -461,13 +461,13 @@ ${pageHero({
 
       <p>We use Google Analytics to understand how visitors use our site: which pages are visited, how long people spend on them, and how they arrived. GA4 uses cookies to collect this data. The data is aggregated and does not identify you personally.</p>
 
-      <p>You can opt out by installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics Opt-out Browser Add-on</a> or by adjusting your browser's cookie settings.</p>
+      <p>You can opt out by installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer nofollow">Google Analytics Opt-out Browser Add-on</a> or by adjusting your browser's cookie settings.</p>
 
-      <p>Google's privacy policy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a></p>
+      <p>Google's privacy policy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">policies.google.com/privacy</a></p>
 
       <h3>Crazy Egg</h3>
 
-      <p>We use <a href="https://www.crazyegg.com/privacy" target="_blank" rel="noopener noreferrer">Crazy Egg</a> to understand how visitors use our website through heatmaps and session recordings. We use this information only to improve our website.</p>
+      <p>We use <a href="https://www.crazyegg.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Crazy Egg</a> to understand how visitors use our website through heatmaps and session recordings. We use this information only to improve our website.</p>
 
       <p>Session recordings capture mouse movements, clicks, scrolling, and keyboard input on the pages you visit. They may also capture what you type into form fields. Crazy Egg also collects your approximate location, browser type, and IP address. IP addresses are stored in anonymized form, and recordings are not linked to named individuals.</p>
 
@@ -547,7 +547,7 @@ ${pageHero({
         Hours: Monday to Friday, 7 AM to 5 PM; Saturday by appointment
       </p>
 
-      <p><a href="/contact-1/">Contact Us</a></p>
+      <p><a href="/contact-1/"<strong>>Contact Us</strong></a></p>
 
       <p><strong>VA Contractors License:</strong> 2705198697</p>
 
