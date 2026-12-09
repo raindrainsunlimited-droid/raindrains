@@ -290,6 +290,8 @@ ${reviewsSection()}
   </div>
 </section>
 
+${homeFaqHtml}
+
 ${ctaSection()}
 `
   page('', `<!doctype html>
