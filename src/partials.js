@@ -80,9 +80,7 @@ export function head({ title, description, path = '/', image }) {
   height: 22px;
   flex-shrink: 0; /* Prevents icons from squishing on narrow screens */
 }
-</style>
-<!-- CrazyEgg Tracking -->
-<script type="text/javascript" src="//script.crazyegg.com/pages/scripts/0022/1041.js" async="async"></script>`
+</style>`
 }
 
 function to24h(t) {
