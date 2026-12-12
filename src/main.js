@@ -79,4 +79,34 @@
       else if (e.key === 'ArrowRight') showAt(current + 1)
     })
   }
+
+  function trackClicks(selector, eventName) {
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest && e.target.closest(selector)
+      if (el && window.gtag) window.gtag('event', eventName)
+    })
+  }
+  trackClicks('a[href^="tel:"]', 'phone_call_click')
+  trackClicks('a[href^="mailto:"]', 'email_click')
+
+  var markateLoadCount = 0
+  function attachMarkateLeadTracking(iframe) {
+    iframe.addEventListener('load', function () {
+      markateLoadCount++
+      if (markateLoadCount === 2 && window.gtag) window.gtag('event', 'generate_lead')
+    })
+  }
+  var existingMarkateIframe = document.getElementById('markate-widget-contact-iframe')
+  if (existingMarkateIframe) {
+    attachMarkateLeadTracking(existingMarkateIframe)
+  } else {
+    var markateObserver = new MutationObserver(function () {
+      var iframe = document.getElementById('markate-widget-contact-iframe')
+      if (iframe) {
+        attachMarkateLeadTracking(iframe)
+        markateObserver.disconnect()
+      }
+    })
+    markateObserver.observe(document.body, { childList: true, subtree: true })
+  }
 })()
