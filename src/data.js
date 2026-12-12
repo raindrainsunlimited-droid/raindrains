@@ -1216,7 +1216,7 @@ export const BLOG_POSTS = [
     title: 'French Drain vs. Grading vs. Surface Drainage: How to Know Which One You Actually Need',
     excerpt: 'Three different water problems often get treated like they’re the same problem. The wrong fix for the wrong one either does nothing, or only solves half of it.',
     date: '2026-12-11',
-    image: { src: '/img/grading-services.jpg', alt: 'Freshly graded residential yard' },
+    image: { src: '/img/blog/downspout-extension-chesapeake.jpg', alt: 'Solid pipe downspout extension trenched along a commercial building in Chesapeake, VA, before backfill' },
     faqHeading: 'Diagnosis FAQ',
     faqs: [
       { q: 'Can I just ask for a French drain even if I’m not sure that’s what I need?', a: 'You can, but a free on-site evaluation is the better approach. The wrong fix often costs more in the long run than getting the actual cause diagnosed correctly up front.' },
