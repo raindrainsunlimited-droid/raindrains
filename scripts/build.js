@@ -655,6 +655,7 @@ function blogPostPages() {
     ${p.body}
   </div>
 </section>
+${ctaSection()}
 `
     page(`blog/${p.slug}`, layout({
       title: p.title,
