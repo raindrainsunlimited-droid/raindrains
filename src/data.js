@@ -1109,7 +1109,7 @@ export const BLOG_POSTS = [
     slug: 'why-grading-alone-cant-fix-your-drainage-problem',
     title: 'Why Grading Alone Can’t Fix Your Drainage Problem',
     excerpt: 'Regrading a yard fixes where surface water goes, but it doesn’t stop what downspouts concentrate on their way down, or what happens underground once water reaches your foundation. Here’s the piece grading alone leaves out.',
-    date: '2026-12-12',
+    date: '2026-12-04',
     image: { src: '/img/blog/grading-downspout-before.jpg', alt: 'Downspout extension pipe running across bare dirt next to a home’s foundation in Chesapeake, VA, before grading and drainage work' },
     body: `
       <p>Grading is real, and it works, for what it's designed to do. Reshaping a yard so the surface pitches away from the house instead of toward it solves a genuine problem: sheet-flow rainwater that used to pool against your foundation now moves somewhere else. The mistake is treating grading as the whole fix, because it only ever addresses water that's spread out evenly across the surface. It doesn't touch what happens once that water gets concentrated, and it doesn't touch what happens underground.</p>
