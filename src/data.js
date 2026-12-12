@@ -1141,7 +1141,7 @@ export const BLOG_POSTS = [
     slug: 'why-we-dont-cover-french-drains-with-dirt',
     title: 'Why We Don’t Ever Cover Ours With Dirt',
     excerpt: 'Once a French drain trench is dug, what goes back into the ground matters as much as the trench itself. The fastest option is backfilling with the same dirt that came out. We don’t do that, and here’s why.',
-    date: '2026-12-11',
+    date: '2026-11-13',
     image: { src: '/img/blog/french-drain-cross-section.svg', alt: 'Labeled cross-section diagram of a French drain showing the clean stone backfill around the pipe' },
     faqHeading: 'Backfill FAQ',
     faqs: [
@@ -1172,7 +1172,7 @@ export const BLOG_POSTS = [
     slug: 'why-most-french-drains-fail',
     title: 'Why Most French Drains Fail (and How to Prevent Yours From Doing the Same)',
     excerpt: 'Most failed French drains weren’t built with bad intentions. They were built to minimums that looked fine on installation day and only showed the problem years later. Here’s the actual list of what causes it.',
-    date: '2026-12-18',
+    date: '2026-11-27',
     image: { src: '/img/trenching-service.jpg', alt: 'Trenching equipment digging a drainage line trench' },
     faqHeading: 'Failure FAQ',
     faqs: [
@@ -1206,7 +1206,7 @@ export const BLOG_POSTS = [
     slug: 'french-drain-vs-grading-vs-surface-drainage',
     title: 'French Drain vs. Grading vs. Surface Drainage: How to Know Which One You Actually Need',
     excerpt: 'Three different water problems often get treated like they’re the same problem. The wrong fix for the wrong one either does nothing, or only solves half of it.',
-    date: '2026-12-25',
+    date: '2026-12-11',
     image: { src: '/img/grading-services.jpg', alt: 'Freshly graded residential yard' },
     faqHeading: 'Diagnosis FAQ',
     faqs: [
