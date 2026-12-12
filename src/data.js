@@ -1137,6 +1137,102 @@ export const BLOG_POSTS = [
       <p>None of this means grading isn't worth doing, it means it isn't a substitute for routing roof water somewhere safe, or for addressing groundwater that's already found its way underneath a foundation. A correctly graded yard, <a class="inline-link" href="/downspout-extensions-1/">downspout extensions</a> that carry concentrated roof water well clear of the house, and, where the water table is already a factor, a properly installed <a class="inline-link" href="/french-drain/">French drain</a>, are three different tools solving three different parts of the same problem. Skipping any one of them just means the water finds whichever path is still open.</p>
     `,
   },
+  {
+    slug: 'why-we-dont-cover-french-drains-with-dirt',
+    title: 'Why We Don’t Ever Cover Ours With Dirt',
+    excerpt: 'Once a French drain trench is dug, what goes back into the ground matters as much as the trench itself. The fastest option is backfilling with the same dirt that came out. We don’t do that, and here’s why.',
+    date: '2026-12-11',
+    image: { src: '/img/blog/french-drain-cross-section.svg', alt: 'Labeled cross-section diagram of a French drain showing the clean stone backfill around the pipe' },
+    faqHeading: 'Backfill FAQ',
+    faqs: [
+      { q: 'Isn’t backfilling with dirt faster and cheaper?', a: 'Yes, and that’s exactly why it’s common. It’s also why so many French drains stop working within a few years of being installed.' },
+      { q: 'Can a French drain that was backfilled with dirt be fixed without redoing the trench?', a: 'Generally, no. The stone envelope has to be there from the start. There isn’t a way to add clean stone around a pipe that’s already buried in packed soil without re-excavating the line.' },
+      { q: 'How do I know what’s actually backfilled around my existing French drain?', a: 'You can’t tell from the surface once the lawn has grown back over it. The only way to know for certain is to have it inspected, or to ask your contractor for photos from the day it was installed, before backfill.' },
+    ],
+    body: `
+      <p>Once a French drain trench is dug, what goes back into the ground around the pipe matters just as much as the trench itself. The fastest, cheapest way to backfill it is with the same dirt that came out of the hole. We don’t do that, on any job, and the reason comes down to what a French drain is actually supposed to do.</p>
+
+      <h2>What Backfilling With Dirt Actually Does</h2>
+      <p>Native soil in this region, especially the heavy clay common throughout Hampton Roads and northeastern North Carolina, is exactly the material a French drain exists to move water through faster than it naturally would. Packing that same soil directly against the pipe just recreates the slow-draining condition the drain was supposed to fix, right at the one place in the yard where water needs to move freely.</p>
+
+      <h2>Why Clean Stone Is the Whole Point</h2>
+      <p>A properly built French drain is really two systems working together: the pipe, and the stone around it. Washed stone, like the #57 stone we use, has large air gaps between each piece, so water from the surrounding soil can move into it almost immediately, regardless of how slowly the native soil around it drains. That stone envelope is what makes the trench behave differently from the ground around it. We covered the exact dimensions this requires in <a class="inline-link" href="/blog/how-deep-should-a-french-drain-be/">our earlier post on how deep and wide a French drain actually needs to be</a>.</p>
+      <img src="/img/blog/french-drain-cross-section.svg" alt="Cross-section diagram showing clean stone backfill surrounding a French drain pipe" style="width:100%;max-width:700px;display:block;margin:28px auto;border-radius:12px;border:1px solid var(--border)">
+      <p>Backfill it with dirt instead, and that advantage disappears entirely. The pipe might as well be sitting directly in the same unchanged soil that caused the standing water in the first place.</p>
+
+      <h2>What Happens Over Time If Dirt Gets Packed Around the Pipe</h2>
+      <p>Fine sediment from the surrounding dirt works its way into the perforations in the pipe, especially without a proper non-woven fabric barrier doing its job. A drain that looked fine on installation day takes in a little less water every season, and by year two or three it’s effectively just a buried pipe doing almost nothing.</p>
+
+      <h2>The Only Place Dirt Belongs</h2>
+      <p>The top few inches, above the fabric cap, where topsoil and sod restore the lawn’s appearance. Everything below that line should be clean stone, not the material that came out of the ground to begin with.</p>
+      <p>If you’re not sure what’s actually backfilled around an existing <a class="inline-link" href="/french-drain/">French drain</a> on your property, ask your contractor directly for photos from before backfill, or <a class="inline-link" href="/contact-1/">schedule a free estimate</a> and we’ll tell you what we find.</p>
+    `,
+  },
+  {
+    slug: 'why-most-french-drains-fail',
+    title: 'Why Most French Drains Fail (and How to Prevent Yours From Doing the Same)',
+    excerpt: 'Most failed French drains weren’t built with bad intentions. They were built to minimums that looked fine on installation day and only showed the problem years later. Here’s the actual list of what causes it.',
+    date: '2026-12-18',
+    image: { src: '/img/trenching-service.jpg', alt: 'Trenching equipment digging a drainage line trench' },
+    faqHeading: 'Failure FAQ',
+    faqs: [
+      { q: 'My French drain is only a few years old and already not working. Is that normal?', a: 'No. A properly built French drain should last decades, not years. If yours has stopped working this early, one of the issues on this list is almost always the reason.' },
+      { q: 'Can a failing French drain be repaired without digging it all back up?', a: 'It depends on which failure caused it. A clogged outlet or a buildup point can sometimes be cleared without a full rebuild. A crushed pipe or a missing stone envelope generally means re-excavating that section.' },
+      { q: 'How can I tell which of these problems my existing drain has?', a: 'Usually not from the surface. A clogged or crushed line shows up as water backing up or re-pooling in the same spot it used to fix. At that point, it’s worth having it inspected rather than guessing.' },
+    ],
+    body: `
+      <p>Most failed French drains weren’t built with bad intentions. They were built to minimums that looked fine on installation day, and the problems only showed up years later. Here’s the actual list of what we see cause failure, roughly in the order we encounter it.</p>
+
+      <h2>Undersized Width and Depth</h2>
+      <p>A drain built narrower or shallower than it needs to be isn’t actually intercepting the water causing the problem, it’s just moving a puddle a few feet to the side. We wrote a full breakdown of the exact minimums that matter in <a class="inline-link" href="/blog/how-deep-should-a-french-drain-be/">this earlier post</a>.</p>
+
+      <h2>Backfilled With Native Soil Instead of Stone</h2>
+      <p>This is common enough, and damaging enough, that we wrote <a class="inline-link" href="/blog/why-we-dont-cover-french-drains-with-dirt/">an entire post on it</a>. The short version: the stone envelope around the pipe is what makes the drain work, and backfilling with the original dirt instead removes that advantage completely.</p>
+
+      <h2>No Real Slope Along the Run</h2>
+      <p>Without a consistent downward pitch, water sits in the pipe instead of moving through it. Standing water inside a drain line is exactly the condition that leads to sediment settling and eventual clogging, even with the right pipe and the right stone.</p>
+
+      <h2>Nowhere for the Water to Actually Go</h2>
+      <p>A drain line that dead-ends, or discharges into a spot that’s already saturated, doesn’t solve the problem, it just relocates the standing water a few feet away. Where gravity discharge genuinely isn’t available on a flat lot, the water needs to be moved mechanically with an <a class="inline-link" href="/outdoor-sump-pumps-1/">outdoor sump pump</a> instead of hoping the slope works itself out.</p>
+
+      <h2>Thin, Cheap Pipe That Collapses Under Soil Weight</h2>
+      <p>Thin corrugated pipe can crush or go oval under the weight of years of compacted backfill and foot or vehicle traffic above it. Even a system that was sized, sloped, and backfilled correctly can fail at the one point where the pipe itself gives out.</p>
+
+      <h2>All of This Is Checkable Before the Trench Gets Covered</h2>
+      <p>Every item on this list is something you can ask about, or ask to see, before backfill happens, not after. If you’re getting a <a class="inline-link" href="/french-drain/">French drain</a> installed, or want a second opinion on one that’s already failing, <a class="inline-link" href="/contact-1/">a free on-site estimate</a> is the place to start.</p>
+    `,
+  },
+  {
+    slug: 'french-drain-vs-grading-vs-surface-drainage',
+    title: 'French Drain vs. Grading vs. Surface Drainage: How to Know Which One You Actually Need',
+    excerpt: 'Three different water problems often get treated like they’re the same problem. The wrong fix for the wrong one either does nothing, or only solves half of it.',
+    date: '2026-12-25',
+    image: { src: '/img/grading-services.jpg', alt: 'Freshly graded residential yard' },
+    faqHeading: 'Diagnosis FAQ',
+    faqs: [
+      { q: 'Can I just ask for a French drain even if I’m not sure that’s what I need?', a: 'You can, but a free on-site evaluation is the better approach. The wrong fix often costs more in the long run than getting the actual cause diagnosed correctly up front.' },
+      { q: 'Why did one contractor recommend grading and another recommend a French drain for the same yard?', a: 'Usually because they were looking at different evidence. Surface pooling after a storm points toward grading or a catch basin. Ground that stays wet for days even without rain points toward a high water table and a French drain. A contractor who only installs one type of system tends to recommend that one regardless of which evidence is actually present.' },
+      { q: 'Do I need all three?', a: 'Rarely all three at once, but many properties genuinely need two of them working together, for example grading to redirect surface sheet-flow plus a French drain for a separately high water table.' },
+    ],
+    body: `
+      <p>Three different water problems on a property often get treated as if they’re one problem. The wrong fix for the wrong one either does nothing, or only solves half of what’s actually happening. Here’s how to tell which one you’re looking at.</p>
+
+      <h2>Surface Drainage: For Water That Pools in One Visible Spot</h2>
+      <p>If you have a clear low point in the yard where water visibly collects after a storm and drains away within a day or two, that’s usually a surface drainage problem. A <a class="inline-link" href="/lawn-drainage-1/">catch basin</a> at that exact low point, tied into a buried line, is the standard fix, it intercepts the water right where it’s already pooling.</p>
+
+      <h2>Grading: For Water That’s Moving the Wrong Direction</h2>
+      <p>If water sheets across the yard toward the house instead of away from it, the problem usually isn’t where the water ends up, it’s the overall slope sending it there to begin with. <a class="inline-link" href="/grading-services/">Regrading</a> corrects that path. One caveat worth knowing: grading only controls surface water. We wrote a full breakdown of <a class="inline-link" href="/blog/why-grading-alone-cant-fix-your-drainage-problem/">why grading alone can’t fix a problem that’s actually coming from underground</a>.</p>
+
+      <h2>French Drain: For Water That’s Already Underground</h2>
+      <p>If the ground stays wet or spongy for days after a storm even with correct grading, or stays wet during stretches with no rain at all, that points to a high water table or saturated soil rather than surface flow. A <a class="inline-link" href="/french-drain/">French drain</a> is built specifically to intercept that subsurface water before it reaches a foundation or crawlspace.</p>
+
+      <h2>Why Properties Often Need More Than One</h2>
+      <p>These three aren’t competing solutions, they address different parts of the same water cycle. A property can have correct grading and still need a French drain for a high water table underneath it, or have a French drain installed and still need a catch basin for a separate surface low point elsewhere on the lot.</p>
+
+      <h2>How We Diagnose Which One You Need</h2>
+      <p>We walk the property, look at where and how water is actually collecting, and check both the surface pitch and the soil conditions before recommending anything. That diagnosis is part of every <a class="inline-link" href="/contact-1/">free on-site estimate</a> we do, not an upsell added after the fact.</p>
+    `,
+  },
 ]
 
 export const FAQS = [

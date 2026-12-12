@@ -640,6 +640,20 @@ ${ctaSection()}
 function blogPostPages() {
   BLOG_POSTS.forEach((p) => {
     const postPath = `/blog/${p.slug}/`
+    const faqHtml = p.faqs ? `
+<section class="section bg-surface">
+  <div class="wrap" style="max-width:760px">
+    <div class="section-head" style="text-align:center;margin:0 auto 40px">
+      <span class="eyebrow">FAQ</span>
+      <h2 style="margin:16px 0 14px">${p.faqHeading || 'Quick Answers'}</h2>
+    </div>
+    ${p.faqs.map((f, i) => `
+    <div class="faq-item${i === 0 ? ' open' : ''}">
+      <button class="faq-q" type="button">${f.q}<span class="ic">+</span></button>
+      <div class="faq-a"><p>${f.a}</p></div>
+    </div>`).join('')}
+  </div>
+</section>` : ''
     const content = `
 <section class="section" style="padding-bottom:0">
   <div class="wrap" style="max-width:760px">
@@ -654,15 +668,18 @@ function blogPostPages() {
     ${p.body}
   </div>
 </section>
+${faqHtml}
 ${ctaSection()}
 `
+    const jsonLdExtra = [breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog/' }, { name: p.title, path: postPath }]), articleJsonLd(p, postPath)]
+    if (p.faqs && p.faqs.length) jsonLdExtra.push(faqJsonLd(p.faqs))
     page(`blog/${p.slug}`, layout({
       title: p.title,
       description: p.excerpt,
       path: postPath,
       content,
       image: p.image.src,
-      jsonLdExtra: [breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog/' }, { name: p.title, path: postPath }]), articleJsonLd(p, postPath)],
+      jsonLdExtra,
     }))
   })
 }
