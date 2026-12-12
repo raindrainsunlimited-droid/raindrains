@@ -1195,8 +1195,11 @@ export const BLOG_POSTS = [
       <h2>Nowhere for the Water to Actually Go</h2>
       <p>A drain line that dead-ends, or discharges into a spot that’s already saturated, doesn’t solve the problem, it just relocates the standing water a few feet away. Where gravity discharge genuinely isn’t available on a flat lot, the water needs to be moved mechanically with an <a class="inline-link" href="/outdoor-sump-pumps-1/">outdoor sump pump</a> instead of hoping the slope works itself out.</p>
 
-      <h2>Thin, Cheap Pipe That Collapses Under Soil Weight</h2>
-      <p>Thin corrugated pipe can crush or go oval under the weight of years of compacted backfill and foot or vehicle traffic above it. Even a system that was sized, sloped, and backfilled correctly can fail at the one point where the pipe itself gives out.</p>
+      <h2>Thin-Walled Corrugated Pipe Instead of Solid Pipe</h2>
+      <p>Flexible black corrugated pipe is cheaper and faster to install than solid, smooth-wall pipe, but its thin walls can crush or go oval under the weight of years of compacted backfill and foot or vehicle traffic above it. Solid pipe holds its shape under that same pressure. Even a system that was sized, sloped, and backfilled correctly can fail at the one point where thin-walled pipe gives out.</p>
+
+      <h2>Root Intrusion From Missing or Wrong Filter Fabric</h2>
+      <p>Non-woven geotextile fabric wraps the stone envelope specifically to let water in while keeping soil, silt, and roots out. Skipping that fabric entirely, or using a cheap paper-based filter fabric in place of proper non-woven geotextile, leaves that barrier either absent or too weak to hold up over time. Tree and landscape roots actively seek out the moisture inside a French drain, and once they find an opening, they grow directly into the line, trapping debris until flow is blocked entirely. A camera inspection can usually confirm whether root intrusion is the actual cause of a slow or blocked drain, and a <a class="inline-link" href="/hydrojet-cleanout-1/">hydrojet cleanout</a> with a root-cutting nozzle can clear the roots out without re-excavating the line, though the fabric problem itself still needs to be fixed or the roots will come back.</p>
 
       <h2>All of This Is Checkable Before the Trench Gets Covered</h2>
       <p>Every item on this list is something you can ask about, or ask to see, before backfill happens, not after. If you’re getting a <a class="inline-link" href="/french-drain/">French drain</a> installed, or want a second opinion on one that’s already failing, <a class="inline-link" href="/contact-1/">a free on-site estimate</a> is the place to start.</p>
