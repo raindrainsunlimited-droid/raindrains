@@ -1173,7 +1173,7 @@ export const BLOG_POSTS = [
     title: 'Why Most French Drains Fail (and How to Prevent Yours From Doing the Same)',
     excerpt: 'Most failed French drains weren’t built with bad intentions. They were built to minimums that looked fine on installation day and only showed the problem years later. Here’s the actual list of what causes it.',
     date: '2026-11-27',
-    image: { src: '/img/trenching-service.jpg', alt: 'Trenching equipment digging a drainage line trench' },
+    image: { src: '/img/blog/french-drain-solid-pipe-trench.jpg', alt: 'Solid smooth-wall pipe laid in a French drain trench along a home’s foundation, before backfill' },
     faqHeading: 'Failure FAQ',
     faqs: [
       { q: 'My French drain is only a few years old and already not working. Is that normal?', a: 'No. A properly built French drain should last decades, not years. If yours has stopped working this early, one of the issues on this list is almost always the reason.' },
@@ -1198,8 +1198,14 @@ export const BLOG_POSTS = [
       <h2>Thin-Walled Corrugated Pipe Instead of Solid Pipe</h2>
       <p>Flexible black corrugated pipe is cheaper and faster to install than solid, smooth-wall pipe, but its thin walls can crush or go oval under the weight of years of compacted backfill and foot or vehicle traffic above it. Solid pipe holds its shape under that same pressure. Even a system that was sized, sloped, and backfilled correctly can fail at the one point where thin-walled pipe gives out.</p>
 
+      <img src="/img/blog/french-drain-downspout-tie-in.jpg" alt="Solid pipe tied into a downspout adapter at the foundation, draining into a fabric-lined, stone-filled trench" style="width:100%;border-radius:12px;margin:24px 0">
+      <p style="color:var(--text-muted);font-size:13.5px;margin-top:-12px">Solid pipe tied directly into the downspout on an actual Rain Drains job, discharging into a fabric-lined, stone-filled trench. No thin-walled corrugated pipe anywhere in this run.</p>
+
       <h2>Root Intrusion From Missing or Wrong Filter Fabric</h2>
       <p>Non-woven geotextile fabric wraps the stone envelope specifically to let water in while keeping soil, silt, and roots out. Skipping that fabric entirely, or using a cheap paper-based filter fabric in place of proper non-woven geotextile, leaves that barrier either absent or too weak to hold up over time. Tree and landscape roots actively seek out the moisture inside a French drain, and once they find an opening, they grow directly into the line, trapping debris until flow is blocked entirely. A camera inspection can usually confirm whether root intrusion is the actual cause of a slow or blocked drain, and a <a class="inline-link" href="/hydrojet-cleanout-1/">hydrojet cleanout</a> with a root-cutting nozzle can clear the roots out without re-excavating the line, though the fabric problem itself still needs to be fixed or the roots will come back.</p>
+
+      <img src="/img/blog/french-drain-fabric-lining.jpg" alt="French drain trench lined with non-woven geotextile fabric before being filled with stone" style="width:100%;border-radius:12px;margin:24px 0">
+      <p style="color:var(--text-muted);font-size:13.5px;margin-top:-12px">Non-woven geotextile fabric lining both sides of the trench on an actual Rain Drains job, the barrier that keeps roots and soil out while still letting water in.</p>
 
       <h2>All of This Is Checkable Before the Trench Gets Covered</h2>
       <p>Every item on this list is something you can ask about, or ask to see, before backfill happens, not after. If you’re getting a <a class="inline-link" href="/french-drain/">French drain</a> installed, or want a second opinion on one that’s already failing, <a class="inline-link" href="/contact-1/">a free on-site estimate</a> is the place to start.</p>
