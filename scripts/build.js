@@ -94,6 +94,67 @@ function reviewsSection(heading = 'What our neighbors say') {
 
 // ---------- Home ----------
 function homePage() {
+const homeFaqs = [
+  {
+    q: 'What areas does Rain Drains LLC serve for drainage installation?',
+    a: 'Rain Drains LLC provides professional drainage solutions across Southeastern Virginia and Northeastern North Carolina, including Chesapeake, Virginia Beach, Norfolk, Portsmouth, Suffolk, Smithfield, and Carrollton, VA, as well as Camden County and Currituck County, NC. As a licensed VA Contractor (#2705193711), we serve both residential and commercial properties throughout the Hampton Roads region, designing custom systems to manage excess water and protect property foundations.'
+  },
+  {
+    q: 'How do I know if my property needs a professional drainage system?',
+    a: 'You need a professional drainage system if you experience standing water in your lawn for more than 24 hours after rain, overflowing gutter systems, flooded parking lots, or water intrusion in your basement or crawl space. Unmanaged water flow in Southeastern Virginia — including Chesapeake, Virginia Beach, Norfolk, Portsmouth, Suffolk, Smithfield, and Carrollton, VA, as well as Camden County and Currituck County, NC can quickly lead to soil erosion, foundation damage, and structural issues that require immediate professional intervention.'
+  },
+  {
+    q: 'How long does a typical drainage system installation take?',
+    a: 'A standard residential drainage system installation of 200 linear feet or less typically takes half a business day to complete. While timelines vary based on the complexity and size of the system, Rain Drains LLC completes most residential drainage projects in Southeastern VA within a single business day, minimizing disruption to your property.'
+  },
+  {
+    q: 'Does Rain Drains LLC offer commercial drainage solutions?',
+    a: 'Rain Drains LLC designs and installs full property-wide drainage systems for commercial properties, including apartment complexes, office buildings, and retail spaces. We address complex commercial issues like flooded parking lots and large-scale water management to reduce liability risks and preserve property investments.'
+  },
+  {
+    q: 'What is the difference between a French drain and a catch basin?',
+    a: 'A French drain is a gravel-filled trench containing a perforated pipe designed to collect and redirect subsurface water over a large area, while a catch basin is a collection box that gathers surface water from a specific low point. Rain Drains LLC often combines both systems to effectively manage both surface runoff and ground saturation on properties throughout Chesapeake, Virginia Beach, Norfolk, Portsmouth, Suffolk, Smithfield, and Carrollton, VA, as well as Camden County and Currituck County, NC.'
+  },
+  {
+    q: 'What warranty does Rain Drains LLC provide on installations?',
+    a: 'Rain Drains LLC backs all installations with a comprehensive 2-year craftsmanship warranty, plus a lifetime warranty on select drainage systems. This guarantee ensures that your investment in property protection is secure and that our systems will perform as promised in the challenging weather conditions of Southeastern Virginia, including Chesapeake, Virginia Beach, Norfolk, Portsmouth, Suffolk, Smithfield, and Carrollton, VA, as well as Camden County and Currituck County, NC.'
+  },
+  {
+    q: 'How much does a professional drainage system cost in Virginia?',
+    a: 'The cost of a drainage system varies significantly based on linear footage, soil conditions, and the specific solutions required (e.g., French drains vs. catch basins). Rain Drains LLC provides customized, free estimates after a thorough on-site evaluation throughout Chesapeake, Virginia Beach, Norfolk, Portsmouth, Suffolk, Smithfield, and Carrollton, VA, as well as Camden County and Currituck County, NC, to ensure you receive a balanced proposal tailored to your specific water management needs.'
+  },
+  {
+    q: 'How do I schedule a free estimate with Rain Drains LLC?',
+    a: 'You can schedule a free, no-obligation estimate by calling us directly at 757-807-0080 or by filling out the contact form on our website. Our team will visit your property in Southeastern VA or Northeastern NC to assess your standing water issues and design a customized drainage solution.'
+  },
+  {
+    q: 'What grading services does Rain Drains LLC offer?',
+    a: 'Rain Drains LLC provides professional yard and land grading services to correct negative slopes that direct water toward your foundation. By reshaping the earth around your home, we utilize gravity to naturally move surface water away from your structure, often serving as the first line of defense against water intrusion.'
+  },
+  {
+    q: 'When should I consider an outdoor sump pump installation?',
+    a: 'An outdoor sump pump is necessary when your property lacks the natural slope required for a gravity-fed drainage system. Rain Drains LLC installs durable outdoor sump pumps to actively push collected water uphill or over long distances to a safe discharge point, ensuring your yard remains dry regardless of elevation challenges.'
+  }
+]
+const homeFaqHtml = `
+<section class="section bg-surface">
+  <div class="wrap" style="max-width:880px">
+    <div class="section-head" style="text-align:center;margin:0 auto 40px">
+      <span class="eyebrow">FAQ</span>
+      <h2 style="margin:16px 0 14px">Frequently Asked Questions</h2>
+    </div>
+    ${homeFaqs.map((f, i) => `
+    <div class="faq-item${i === 0 ? ' open' : ''}">
+      <h3 class="faq-q-h">
+        <button class="faq-q" type="button" aria-expanded="${i === 0 ? 'true' : 'false'}">
+          ${f.q}<span class="ic">+</span>
+        </button>
+      </h3>
+      <div class="faq-a"><p>${f.a}</p></div>
+    </div>`).join('')}
+  </div>
+</section>`
+
   const svcCards = [SERVICES[1], SERVICES[2], SERVICES[5]].map((s) => `
   <a class="svc" href="/${s.slug}/">
     <div class="svc-img${s.image ? ' svc-img-photo' : ''}">${svcImg(s)}</div>
@@ -122,7 +183,8 @@ function homePage() {
   <div class="wrap hero-in">
     <div class="hero-copy">
       <div class="hero-trust"><span class="stars">★★★★★</span><span>${SITE.rating} from ${SITE.reviewCountDisplay} reviews · Veteran Owned</span></div>
-      <h1>Hampton Roads' Premier Drainage Contractor</h1>
+      <h1>Expert Drainage Solutions in Virginia for Residential & Commercial Properties</h1>
+      <h2 style="color:#fff; font-size:20px; line-height:1.08; margin-bottom:18px;">Hampton Roads' Premier Drainage Contractor</h2>
       <p>Professional drainage design and installation for residential, commercial and pool properties across southeastern Virginia and northeastern North Carolina.</p>
       <p class="hero-areas">Virginia Beach · Chesapeake · Norfolk · Portsmouth · Suffolk · Hampton &amp; more</p>
       <div class="hero-btns">
@@ -145,6 +207,7 @@ function homePage() {
         <h2 style="margin:16px 0 0">100% Satisfaction Guarantee</h2>
         <p style="margin-top:16px">Craftsmanship and quality are our promise to you — backed by a lifetime warranty on select installed pipe systems.</p>
         <ul><li>Free, no-obligation on-site estimates</li><li>Lifetime warranty on select installed pipe systems</li><li>Smooth-wall piping designed to last a lifetime</li><li>Permits researched and obtained for you</li><li>NDS Certified Professional Drainage Contractor</li><li>DPOR Licensed Landscape Service Contractor (License No. ${SITE.license.replace('VA Lic. ', '')})</li><li><a class="inline-link" href="${CARE_GUIDE_URL}" download>Care Guide</a> supplied with every installation</li></ul>
+        <p style="margin-top:16px">Rain Drains LLC designs and installs engineered drainage systems that keep Virginia homes and commercial properties dry, stable, and protected from standing water. Our Chesapeake-based team solves the water problems that low-lying Hampton Roads properties face after every heavy storm, from french drainage installation to yard and land grading services.</p>
       </div>
     </div>
     <div id="estimate">${quoteForm()}</div>
@@ -157,7 +220,77 @@ function homePage() {
   </div>
 </section>
 
+<section class="section bg-surface">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Common Drainage Issues</span>
+      <h2 style="margin:16px 0 14px">Common Drainage Problems We Help Property Owners Solve</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="info-grid">
+    <div class="info-card"><div class="num">1</div><h4>Yard flooding and pooling</h4><p>French drainage installation carries standing water away from lawns that stay soggy for days after rain.</p></div>
+    <div class="info-card"><div class="num">2</div><h4>Garage and foundation water</h4><p>Runoff flowing toward structures is captured before it reaches slabs, crawl spaces, or garage floors.</p></div>
+    <div class="info-card"><div class="num">3</div><h4>Floating pool liners</h4><p>A permanent fix for pool liner floating starts with lowering the groundwater beneath the pool so pressure can no longer lift the vinyl.</p></div>
+    <div class="info-card"><div class="num">4</div><h4>Poorly sloped lots</h4><p>Yard and land grading services reshape the ground so water moves away from buildings instead of toward them.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head" style="max-width:100%">
+      <span class="eyebrow">Drainage Warning Signs</span>
+      <div class="rule"></div>
+      <h2 style="margin:16px 0 14px">Signs Your Property Needs Professional Drainage Improvements</h2>
+      <p class="lead">Water that remains on your lawn more than 24 to 48 hours after rain is a clear sign your property needs professional drainage work. Other warning signs include soil washing out of garden beds, a damp crawl space, water entering the garage during storms, and a pool liner that wrinkles or lifts after heavy rain.</p>
+      <p style="margin-top:20px;"><a class="btn btn-green" href="/services-1/">Explore Our Drainage Services</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-surface">
+  <div class="wrap">
+    <div class="section-head" style="max-width:100%">
+      <span class="eyebrow">Our Commitment</span>
+      <div class="rule"></div>
+      <h2 style="margin:16px 0 14px">Why Choose Rain Drains LLC?</h2>
+      <p class="lead">Rain Drains LLC approaches every project with an engineering mindset rather than a one-size-fits-all installation. Each system is planned around your property’s soil, slope, and water sources so it keeps working for years. Customers rate the team 4.9 stars for clear communication, on-time completion, and dependable workmanship.</p>
+      <p style="margin-top:20px;"><a class="btn btn-green" href="/about-us-1/">Learn More About Rain Drains</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Our Installation Process</span>
+      <h2 style="margin:16px 0 14px">How We Design the Right Drainage Solution for Your Property</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="info-grid">
+    <div class="info-card"><div class="num">1</div><h4>Free On-Site Evaluation</h4><p>We inspect your property to trace where water collects, where it enters, and where it can safely exit.</p></div>
+    <div class="info-card"><div class="num">2</div><h4>Engineered Plan and Pricing</h4><p>You receive a clear plan and upfront pricing, including pool liner repair and replacement cost when liner damage is part of the problem.</p></div>
+    <div class="info-card"><div class="num">3</div><h4>Professional Installation</h4><p>Our crew installs French drains, surface drains, and grading with minimal disruption to your landscape.</p></div>
+    <div class="info-card"><div class="num">4</div><h4>Final Walkthrough</h4><p>We explain how your new system works and answer every question before the job is complete.</p></div>
+    </div>
+  </div>
+</section>
+
 ${reviewsSection()}
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head" style="max-width:100%">
+      <span class="eyebrow">Local Drainage Experts</span>
+      <div class="rule"></div>
+      <h2 style="margin:16px 0 14px">Serving Homeowners and Businesses Across Virginia</h2>
+      <p class="lead">Rain Drains LLC is located in Chesapeake, VA, and serves residential and commercial properties throughout Virginia Beach and the surrounding Hampton Roads region. Request your free on-site estimate today and see how an engineered drainage system can keep your property dry through every storm season.</p>
+      <p style="margin-top:20px;"><a class="btn btn-green" href="/service-areas/">Explore Our Service Areas</a></p>
+    </div>
+  </div>
+</section>
+
+${homeFaqHtml}
 
 ${ctaSection()}
 `
@@ -165,7 +298,7 @@ ${ctaSection()}
 <html lang="en">
 <head>
 ${head({ title: "Rain Drains - Outdoor & French Drainage Installation Experts, Yard & Land Grading Services Virginia Beach & Chesapeake, Serving Southeastern VA & Northeastern NC", description: `Professional French drains, yard grading and drainage installation across Chesapeake, Virginia Beach, Norfolk and northeastern NC. Veteran owned. Free estimates. 5.0★ from ${SITE.reviewCountDisplay} reviews.`, path: '/' })}
-${jsonLd()}
+${jsonLd([faqJsonLd(homeFaqs)])}
 </head>
 <body>
 ${header()}
@@ -268,6 +401,192 @@ ${pageHero({ eyebrow: 'sitemap', title: 'Sitemap | Rain Drains', lead: 'Explore 
 ${ctaSection()}
 `
   page('sitemap', layout({ title: 'Sitemap | Rain Drains — Veteran Owned Drainage Contractor', description: "Explore the Rain Drains sitemap to find drainage services, service areas, and resources from Bryson Goforth, Hampton Roads\' NDS Certified drainage contractor.", path: '/sitemap/', content, image: '/img/bryson.jpg', jsonLdExtra: [breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Sitemap', path: '/sitemap/' }])] }))
+}
+
+// ---------- Privacy Policy ----------
+function privacyPolicyPage() {
+  const content = `
+${pageHero({
+  eyebrow: 'privacy policy',
+  title: 'Privacy Policy | Rain Drains',
+  lead: 'Learn how Rain Drains collects, uses, and protects your personal information when you visit our website or contact us through our estimate form.'
+})}
+
+<section class="section">
+  <div class="wrap detail-grid">
+    <div class="detail-body">
+
+      <p><strong>Last updated: December 8, 2026</strong></p>
+
+      <p>This privacy policy explains how Rain Drains ("we", "us", "our") collects, uses, and protects your personal information when you visit <a href="https://raindrainsva.com/">raindrainsva.com</a> or contact us through our estimate form.</p>
+
+      <h2>1. What We Collect</h2>
+
+      <p>We only collect personal information when you choose to give it to us.</p>
+
+      <p><strong>Through the estimate request form,</strong> we may collect:</p>
+
+      <ul class="detail-bullets">
+        <li>${icon('check', 18)}Your name</li>
+        <li>${icon('check', 18)}Phone number</li>
+        <li>${icon('check', 18)}Email address</li>
+        <li>${icon('check', 18)}Street address or property address (so we can schedule an on-site visit)</li>
+        <li>${icon('check', 18)}A description of your drainage problem (the notes you type in the form)</li>
+      </ul>
+
+      <p style="margin-top:12px;"><strong>When you contact us directly,</strong> by phone (<a href="tel:7578070080">757-807-0080</a>) or email (<a href="mailto:bryson@raindrainsva.com">bryson@raindrainsva.com</a>), we keep a record of your name and contact details as part of scheduling and job management.</p>
+
+      <p>We do not collect payment card numbers, Social Security numbers, or government-issued ID.</p>
+
+      <h2>2. How We Use Your Information</h2>
+
+      <p>We use the information you submit to:</p>
+
+      <ul class="detail-bullets">
+        <li>${icon('check', 18)}Respond to your estimate request and answer questions</li>
+        <li>${icon('check', 18)}Schedule and confirm on-site assessments and work appointments</li>
+        <li>${icon('check', 18)}Send job-related communications such as appointment reminders or follow-up notes</li>
+      </ul>
+
+      <p style="margin-top:12px;"><strong>We do not sell, rent, or trade your personal information to any third party.</strong> We do not use your information for advertising profiling or share it with data brokers.</p>
+
+      <p>We keep your information for as long as it takes to complete your project, and for a reasonable period after that for our records. If you ask us to delete it, we will. See Section 5.</p>
+
+      <h2>3. Analytics and Cookies</h2>
+
+      <p>Our website uses two third-party analytics tools.</p>
+
+      <h3>Google Analytics 4 (GA4)</h3>
+
+      <p>We use Google Analytics to understand how visitors use our site: which pages are visited, how long people spend on them, and how they arrived. GA4 uses cookies to collect this data. The data is aggregated and does not identify you personally.</p>
+
+      <p>You can opt out by installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer nofollow">Google Analytics Opt-out Browser Add-on</a> or by adjusting your browser's cookie settings.</p>
+
+      <p>Google's privacy policy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">policies.google.com/privacy</a></p>
+
+      <h3>Crazy Egg</h3>
+
+      <p>We use <a href="https://www.crazyegg.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Crazy Egg</a> to understand how visitors use our website through heatmaps and session recordings. We use this information only to improve our website.</p>
+
+      <p>Session recordings capture mouse movements, clicks, scrolling, and keyboard input on the pages you visit. They may also capture what you type into form fields. Crazy Egg also collects your approximate location, browser type, and IP address. IP addresses are stored in anonymized form, and recordings are not linked to named individuals.</p>
+
+      <h3>Cookie Types We Use</h3>
+
+      table class="detail-table" border="!" cellpadding="12" cellspacing="0" style="margin:12px 0;">
+        <thead>
+          <tr>
+            <th scope="col">Cookie Type</th>
+            <th scope="col">Purpose</th>
+            <th scope="col">Set By</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Analytics</td>
+            <td>Counts visits and page views</td>
+            <td>Google Analytics</td>
+          </tr>
+          <tr>
+            <td>Session recording</td>
+            <td>Records mouse activity and clicks</td>
+            <td>Crazy Egg</td>
+          </tr>
+          <tr>
+            <td>Functional</td>
+            <td>Remembers form state</td>
+            <td>GoDaddy Website Builder</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>No advertising or cross-site tracking cookies are intentionally set by Rain Drains.</p>
+
+      <h2>4. Third-Party Services</h2>
+
+      <h3>Markate</h3>
+
+      <p>Estimate requests submitted through our form are processed through Markate, a field service management platform we use for job requests and scheduling. When you submit a form, your name, contact details, and job description are sent to Markate's servers.</p>
+
+      <p>Markate is a service provider. It is not permitted to use your data for its own purposes.</p>
+
+      <p>Markate's privacy policy: <a href="https://markate.com/privacy-policy" target="_blank" rel="noopener noreferrer nofollow">markate.com/privacy-policy</a></p>
+
+      <h3>Website Hosting</h3>
+
+      <p>Our website is served through a third-party hosting provider. As part of normal operations, our host may process technical data such as IP addresses and server access logs.</p>
+
+      <p>This data is used for security and uptime monitoring only. It is not linked to your personal identity.</p>
+
+      <p>The third-party services listed above are those we are aware of that receive personal data you provide to us.</p>
+
+      <h2>5. Your Choices</h2>
+
+      <h3>Request Deletion of Your Data</h3>
+
+      <p>To request deletion of your data, email <a href="mailto:bryson@raindrainsva.com?subject=Data%20deletion%20request">bryson@raindrainsva.com</a> with the subject line <strong>"Data deletion request"</strong>. Include the name and contact details you used when you submitted your request. We will respond to deletion requests within a reasonable timeframe, typically within 30 days.</p>
+
+      <h3>Request a Copy of Your Data</h3>
+
+      <p>To request a copy of your data, email the same address. We will respond within 30 days.</p>
+
+      <h3>Opt Out of Analytics Cookies</h3>
+
+      <p>To opt out of analytics cookies, use the opt-out links in Section 3, or block third-party cookies in your browser settings.</p>
+
+      <p>We do not use your information for unsolicited marketing. You will not receive promotional emails or texts from us unless you have explicitly requested them.</p>
+
+      <h2>6. Contact Us</h2>
+
+      <p>If you have questions about this policy or how we handle your information, contact us at:</p>
+
+      <p>
+        <strong>Rain Drains</strong><br>
+        Phone: <a href="tel:7578070080">757-807-0080</a><br>
+        Email: <a href="mailto:bryson@raindrainsva.com">bryson@raindrainsva.com</a><br>
+        Hours: Monday to Friday, 7 AM to 5 PM; Saturday by appointment
+      </p>
+
+      <p><a href="/contact-1/"><strong>Contact Us</strong></a></p>
+
+      <p><strong>VA Contractors License:</strong> 2705198697</p>
+
+      <h2>Changes to This Policy</h2>
+
+      <p>We may update this policy from time to time. When we do, we will update the date at the top of this page. We will email you only if we make a material change to how we use your data.</p>
+
+    </div>
+
+    <aside class="sidebar-card">
+      <img src="/img/bryson.jpg" alt="Bryson Goforth, owner of Rain Drains" loading="lazy" style="border-radius:var(--r-md);width:100%;height:auto;display:block;margin-bottom:18px" width="768" height="1364">
+
+      <h3>Talk to Bryson</h3>
+
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px">Free on-site estimates, no obligation.</p>
+
+      <a class="btn btn-green btn-block" href="/contact-1/" style="margin-bottom:10px">Get a Free Estimate</a>
+
+      <a class="btn btn-ghost btn-block" style="color:var(--navy);border-color:var(--border)" href="tel:${SITE.phoneTel}">Call ${SITE.phone}</a>
+    </aside>
+
+  </div>
+</section>
+
+${ctaSection()}
+`
+
+  page('privacy-policy', layout({
+    title: 'Privacy Policy | Rain Drains — Hampton Roads Drainage Contractor',
+    description: 'Read the Rain Drains Privacy Policy to learn how we collect, use, and protect personal information, including information submitted through our estimate form.',
+    path: '/privacy-policy/',
+    content,
+    image: '/img/bryson.jpg',
+    jsonLdExtra: [
+      breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Privacy Policy', path: '/privacy-policy/' }
+      ])
+    ]
+  }))
 }
 
 // ---------- Services index ----------
@@ -793,12 +1112,30 @@ function allPageSlugs() {
 }
 
 function sitemapXml() {
+  // Generate the build date in YYYY-MM-DD format
+  const lastmod = new Date().toISOString().split('T')[0]
+
   const urls = allPageSlugs().map((slug) => {
     const path = slug === '' ? '/' : `/${slug}/`
-    return `  <url><loc>${SITE.domain}${path}</loc></url>`
+
+    return `  <url>
+    <loc>${SITE.domain}${path}</loc>
+    <lastmod>${lastmod}</lastmod>
+  </url>`
   })
-  const blogUrls = BLOG_POSTS.map((p) => `  <url><loc>${SITE.domain}/blog/${p.slug}/</loc></url>`)
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls, ...blogUrls].join('\n')}\n</urlset>\n`
+
+  const blogUrls = BLOG_POSTS.map((p) => {
+    return `  <url>
+    <loc>${SITE.domain}/blog/${p.slug}/</loc>
+    <lastmod>${lastmod}</lastmod>
+  </url>`
+  })
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${[...urls, ...blogUrls].join('\n')}
+</urlset>
+`
 }
 
 function robotsTxt() {
@@ -830,6 +1167,11 @@ ${svcLines}
 ## Service Areas
 ${areaLines}
 
+## Virginia Beach Services
+- https://raindrainsva.com/virginia-beach/french-drains/: French drain installation in Virginia Beach, VA
+- https://raindrainsva.com/virginia-beach/pool-liner-repair/: Pool liner repair and Linerlock drainage system in Virginia Beach, VA
+- https://raindrainsva.com/virginia-beach/land-grading/: Land grading and yard leveling in Virginia Beach, VA
+
 ## Blog
 ${BLOG_POSTS.map((p) => `- [${p.title}](${SITE.domain}/blog/${p.slug}/): ${p.excerpt}`).join('\n')}
 `
@@ -843,6 +1185,7 @@ function main() {
   homePage()
   aboutPage()
   sitemapPage() // Add this line
+  privacyPolicyPage() // Add this line
   servicesIndexPage()
   servicePages()
   serviceAreasIndexPage()
