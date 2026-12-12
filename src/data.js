@@ -1110,7 +1110,7 @@ export const BLOG_POSTS = [
     title: 'Why Grading Alone Can’t Fix Your Drainage Problem',
     excerpt: 'Regrading a yard fixes where surface water goes, but it doesn’t stop what downspouts concentrate on their way down, or what happens underground once water reaches your foundation. Here’s the piece grading alone leaves out.',
     date: '2026-12-12',
-    image: { src: '/img/blog/grading-downspout-before.jpg', alt: 'Downspout extension pipe running across bare dirt next to a home’s foundation before grading and drainage work' },
+    image: { src: '/img/blog/grading-downspout-before.jpg', alt: 'Downspout extension pipe running across bare dirt next to a home’s foundation in Chesapeake, VA, before grading and drainage work' },
     body: `
       <p>Grading is real, and it works, for what it's designed to do. Reshaping a yard so the surface pitches away from the house instead of toward it solves a genuine problem: sheet-flow rainwater that used to pool against your foundation now moves somewhere else. The mistake is treating grading as the whole fix, because it only ever addresses water that's spread out evenly across the surface. It doesn't touch what happens once that water gets concentrated, and it doesn't touch what happens underground.</p>
 
@@ -1120,8 +1120,8 @@ export const BLOG_POSTS = [
       <h2>Downspouts Concentrate What Grading Spreads Out</h2>
       <p>Your roof is usually the single largest water-collecting surface on your property, and your gutter system funnels all of that runoff down to just a handful of discharge points. Even on a yard that's graded correctly, that concentrated stream moves with far more force than the sheet-flow grading is built to handle. Over time, it cuts a visible rut straight through the turf, right along the path from the downspout to wherever the water finally slows down. You'll usually see the evidence as differential sediment: fine soil washed bare along the rut itself, with a buildup of silt dropped wherever the water loses momentum. Grading didn't fail here. It was never built to manage a concentrated discharge point in the first place, that's a downspout extension problem, not a grading problem.</p>
 
-      <img src="/img/blog/grading-downspout-before.jpg" alt="Downspout extension pipe running across bare dirt next to a home's foundation before grading and drainage work" style="width:100%;border-radius:12px;margin:24px 0">
-      <p style="color:var(--text-muted);font-size:13.5px;margin-top:-12px">A downspout extension discharging across bare, ungraded ground on an actual Rain Drains job, before the drainage and grading work tied it into a proper buried line.</p>
+      <img src="/img/blog/grading-downspout-before.jpg" alt="Downspout extension pipe running across bare dirt next to a home's foundation in Chesapeake, VA, before grading and drainage work" style="width:100%;border-radius:12px;margin:24px 0">
+      <p style="color:var(--text-muted);font-size:13.5px;margin-top:-12px">A downspout extension discharging across bare, ungraded ground on an actual Rain Drains job in Chesapeake, VA, before the drainage and grading work tied it into a proper buried line.</p>
 
       <h2>The Subsurface Problem Grading Never Touches</h2>
       <p>Grading also only works at the surface. It has no effect on what's happening to the soil itself once water collects near a foundation, whether that's from an undersized downspout extension, a discharge point placed too close to the house, or nothing carrying the water away at all.</p>
@@ -1130,8 +1130,8 @@ export const BLOG_POSTS = [
       <h2>When There's No Gutter System At All</h2>
       <p>The clearest version of this problem shows up on homes with no gutters or downspouts to begin with. Roof runoff doesn't get collected and carried anywhere, it pours straight off the roofline and onto the ground immediately next to the foundation, then sits there. Grading the yard beyond that point doesn't help, because the water never makes it that far. It's already soaking the same narrow strip of soil along the foundation, every single time it rains, and that's the one place on the property where saturated, shifting soil does the most damage. The differential settlement problem isn't just present in a case like this, it's concentrated in the worst possible spot.</p>
 
-      <img src="/img/blog/grading-downspout-after.jpg" alt="Freshly graded yard with a new downspout tie-in at the foundation and marked layout for a buried drain line" style="width:100%;border-radius:12px;margin:24px 0">
-      <p style="color:var(--text-muted);font-size:13.5px;margin-top:-12px">Same property, regraded with the downspout tied into a proper connection at the foundation and the drain line route marked out before trenching.</p>
+      <img src="/img/blog/grading-downspout-after.jpg" alt="Freshly graded yard in Chesapeake, VA, with a new downspout tie-in at the foundation and marked layout for a buried drain line" style="width:100%;border-radius:12px;margin:24px 0">
+      <p style="color:var(--text-muted);font-size:13.5px;margin-top:-12px">Same Chesapeake, VA property, regraded with the downspout tied into a proper connection at the foundation and the drain line route marked out before trenching.</p>
 
       <h2>Grading Is One Piece, Not the Whole System</h2>
       <p>None of this means grading isn't worth doing, it means it isn't a substitute for routing roof water somewhere safe, or for addressing groundwater that's already found its way underneath a foundation. A correctly graded yard, downspout extensions that carry concentrated roof water well clear of the house, and, where the water table is already a factor, a properly installed <a class="inline-link" href="/french-drain/">French drain</a>, are three different tools solving three different parts of the same problem. Skipping any one of them just means the water finds whichever path is still open.</p>
