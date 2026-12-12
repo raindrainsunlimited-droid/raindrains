@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { SITE, SERVICES, AREAS, REVIEWS, FAQS, PROCESS_STEPS, PAST_PROJECTS, CARE_GUIDE_URL, BLOG_POSTS, AREA_SERVICES } from '../src/data.js'
-import { layout, quoteForm, footer, header, pageScripts, ctaSection, pageHero, jsonLd, head, gtmNoscript, faqJsonLd, serviceJsonLd, breadcrumbJsonLd, articleJsonLd, aboutPageJsonLd, personJsonLd } from '../src/partials.js'
+import { layout, quoteForm, footer, header, pageScripts, ctaSection, pageHero, jsonLd, head, faqJsonLd, serviceJsonLd, breadcrumbJsonLd, articleJsonLd, aboutPageJsonLd, personJsonLd } from '../src/partials.js'
 import { icon, iconFilled } from '../src/icons.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -168,7 +168,6 @@ ${head({ title: "Rain Drains - Outdoor & French Drainage Installation Experts, Y
 ${jsonLd()}
 </head>
 <body>
-${gtmNoscript()}
 ${header()}
 <main>${content}</main>
 ${footer()}

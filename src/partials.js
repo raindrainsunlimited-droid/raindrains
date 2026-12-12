@@ -21,7 +21,13 @@ export function head({ title, description, path = '/', image }) {
   const imgUrl = image ? (image.startsWith('http') ? image : SITE.domain + image) : SITE.domain + '/img/hero-lawn.jpg'
   const safeTitle = escapeAttr(title)
   const safeDescription = escapeAttr(description)
-  return `<meta charset="utf-8">
+  return `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M4DPL527"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${safeTitle}</title>
 <meta name="description" content="${safeDescription}">
@@ -39,14 +45,10 @@ export function head({ title, description, path = '/', image }) {
 <link rel="icon" type="image/png" sizes="96x96" href="/raindrainsva-favicon-96x96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/raindrainsva-favicon-192x192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/raindrainsva-favicon-512x512.png">
-<meta name="google-site-verification" content="hAlc-N_muGrgFons8ufbOZDhNmlflaO32Vm4UJo75Q8" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-T3F957HQ');</script>
-<!-- End Google Tag Manager -->
 <style>.social-links.lg {
   display: inline-flex;
   align-items: center;
@@ -81,12 +83,6 @@ export function head({ title, description, path = '/', image }) {
 </style>
 <!-- CrazyEgg Tracking -->
 <script type="text/javascript" src="//script.crazyegg.com/pages/scripts/0022/1041.js" async="async"></script>`
-}
-
-export function gtmNoscript() {
-  return `<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T3F957HQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->`
 }
 
 function to24h(t) {
@@ -464,7 +460,6 @@ ${head({ title, description, path, image })}
 ${jsonLd(jsonLdExtra)}
 </head>
 <body class="${bodyClass}">
-${gtmNoscript()}
 ${header()}
 <main>
 ${content}
