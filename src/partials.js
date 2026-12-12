@@ -34,8 +34,11 @@ export function head({ title, description, path = '/', image }) {
 <meta property="og:image" content="${imgUrl}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${imgUrl}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/img/logo.png">
+<link rel="icon" type="image/svg+xml" href="/raindrainsva-favicon.svg">
+<link rel="apple-touch-icon" href="/raindrainsva-favicon.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/raindrainsva-favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/raindrainsva-favicon-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/raindrainsva-favicon-512x512.png">
 <meta name="google-site-verification" content="hAlc-N_muGrgFons8ufbOZDhNmlflaO32Vm4UJo75Q8" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,20 +115,59 @@ function businessJsonLd() {
     })
     .filter(Boolean)
   return {
-    '@type': 'HomeAndConstructionBusiness',
-    '@id': SITE.domain + '/#business',
-    name: SITE.name,
-    description: `Professional French drains, yard grading and drainage installation across Chesapeake, Virginia Beach, Norfolk and northeastern NC. Veteran owned. Free estimates. 5.0★ from ${SITE.reviewCountDisplay} reviews.`,
-    url: SITE.domain + '/',
-    telephone: SITE.phone,
-    email: SITE.email,
-    image: SITE.domain + '/img/hero-lawn.jpg',
-    address: { '@type': 'PostalAddress', addressLocality: SITE.addressLocality, addressRegion: SITE.addressRegion, postalCode: SITE.postalCode, addressCountry: 'US' },
-    aggregateRating: { '@type': 'AggregateRating', ratingValue: SITE.rating, reviewCount: SITE.reviewCount },
-    areaServed: AREAS.map((a) => ({ '@type': 'City', name: a.name })),
-    makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name } })),
-    sameAs: SOCIAL.map((s) => s.url),
-    openingHoursSpecification,
+  '@type': 'HomeAndConstructionBusiness',
+  'additionalType': 'https://schema.org/GeneralContractor',
+  'name': 'Rain Drains',
+  'image': 'https://img1.wsimg.com/isteam/ip/3f558a44-eb54-4745-b4e2-579b81e8d6d2/Rain%20Drains%20-%20Final.jpg/:/rs=w:2320,h:1606',
+  'description': 'Custom drainage systems, French drains, and yard grading services for residential and commercial properties across southeastern Virginia and northeastern North Carolina.',
+  'url': 'https://raindrainsva.com/',
+  'telephone': '757-807-0080',
+  'priceRange': '$',
+  'address': {
+    '@type': 'PostalAddress',
+    'addressLocality': 'Chesapeake',
+    'addressRegion': 'VA',
+    'postalCode': '23322',
+    'addressCountry': 'US'
+  },
+  'areaServed': [
+    { '@type': 'City', 'name': 'Chesapeake, VA' },
+    { '@type': 'City', 'name': 'Virginia Beach, VA' },
+    { '@type': 'City', 'name': 'Norfolk, VA' },
+    { '@type': 'City', 'name': 'Portsmouth, VA' },
+    { '@type': 'City', 'name': 'Hampton, VA' },
+    { '@type': 'City', 'name': 'Newport News, VA' },
+    { '@type': 'City', 'name': 'Suffolk, VA' },
+    { '@type': 'City', 'name': 'Currituck County, NC' },
+    { '@type': 'City', 'name': 'Camden County, NC' }
+  ],
+  'hasOfferCatalog': {
+    '@type': 'OfferCatalog',
+    'name': 'Drainage & Grading Services',
+    'itemListElement': [
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'French Drain Installation' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Lawn Drainage' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Downspout Extensions' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Concrete Drains' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Grading Service', 'name': 'Grading Services' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Outdoor Sump Pumps' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Waterproofing Service', 'name': 'Exterior Waterproofing' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Culvert Pipe Installation' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Grading Service', 'name': 'Gravel Driveways' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Excavation Service', 'name': 'Trenching Service' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Excavation Service', 'name': 'Landscape Excavation' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drainage Service', 'name': 'Pool Liner Protection' } },
+      { '@type': 'Offer', 'itemOffered': { '@type': 'Service', 'serviceType': 'Drain Cleaning Service', 'name': 'Hydrojet Cleanout' } }
+    ]
+  },
+  'sameAs': [
+    'https://www.facebook.com/RainDrainsLLC',
+    'https://www.instagram.com/raindrainsva?igsh=YTJ0eWwxYTFyZWF3',
+    'https://www.youtube.com/channel/UC9PVz8xYLHmUYex5pLhV40g',
+    'https://www.yelp.com/biz/rain-drains-chesapeake',
+    'https://www.google.com/maps?cid=1747587203649334257',
+    'https://www.bing.com/maps?ss=id.local_ypid%3A%22YNCE3AFF4B4CE8CB34%22'
+  ]
   }
 }
 
@@ -166,6 +208,123 @@ export function breadcrumbJsonLd(items) {
   return {
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, item: SITE.domain + item.path })),
+  }
+}
+
+
+export function personJsonLd() {
+  return {
+    '@type': 'Person',
+    '@id': 'https://raindrainsva.com/about-us-1/#bryson-goforth',
+    name: 'Bryson Goforth',
+    url: 'https://raindrainsva.com/about-us-1/',
+    jobTitle: 'Owner',
+    description: 'U.S. Navy veteran with a background in nuclear propulsion. Old Dominion University graduate with a degree in Engineering. NDS Certified Professional Drainage Contractor with over 18 years of experience in the engineering field.',
+    worksFor: {
+      '@type': 'HomeAndConstructionBusiness',
+      '@id': 'https://raindrainsva.com/#business',
+      name: 'Rain Drains',
+      url: 'https://raindrainsva.com/'
+    },
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: 'Old Dominion University'
+    },
+    hasCredential: {
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: 'certification',
+      name: 'NDS Certified Professional Drainage Contractor',
+      recognizedBy: {
+        '@type': 'Organization',
+        name: 'NDS'
+      }
+    }
+  }
+}
+
+export function aboutPageJsonLd() {
+  const businessId = SITE.domain + '/#business'
+  const personId = SITE.domain + '/about-us-1/#bryson-goforth'
+
+  return {
+    '@type': 'AboutPage',
+    '@id': SITE.domain + '/about-us-1/#aboutpage',
+    name: 'About Us — Rain Drains',
+    url: SITE.domain + '/about-us-1/',
+    mainEntity: {
+      '@type': 'HomeAndConstructionBusiness',
+      '@id': businessId,
+      name: 'Rain Drains',
+      image: SITE.domain + '/img/logo.png',
+      logo: SITE.domain + '/img/logo.png',
+      url: SITE.domain + '/',
+      telephone: SITE.phone,
+      email: SITE.email,
+      description: 'Veteran-owned professional drainage design and installation contractor serving Hampton Roads, southeastern Virginia, and northeastern North Carolina.',
+      foundingDate: '2019',
+      founder: {
+        '@type': 'Person',
+        '@id': personId,
+        name: 'Bryson Goforth',
+        url: SITE.domain + '/about-us-1/',
+        jobTitle: 'Owner',
+        description: 'U.S. Navy veteran with a background in nuclear propulsion. Old Dominion University graduate with a degree in Engineering. NDS Certified Professional Drainage Contractor with over 18 years of experience in the engineering field.',
+        worksFor: {
+          '@id': businessId
+        },
+        alumniOf: {
+          '@type': 'CollegeOrUniversity',
+          name: 'Old Dominion University'
+        },
+        hasCredential: {
+          '@type': 'EducationalOccupationalCredential',
+          credentialCategory: 'certification',
+          name: 'NDS Certified Professional Drainage Contractor',
+          recognizedBy: {
+            '@type': 'Organization',
+            name: 'NDS'
+          }
+        }
+      },
+      hasCredential: [
+        {
+          '@type': 'EducationalOccupationalCredential',
+          credentialCategory: 'license',
+          name: 'Virginia Licensed Landscaping Service Contractor',
+          identifier: '2705198697',
+          recognizedBy: {
+            '@type': 'Organization',
+            name: 'Commonwealth of Virginia'
+          }
+        },
+        {
+          '@type': 'EducationalOccupationalCredential',
+          credentialCategory: 'certification',
+          name: 'NDS Certified Professional Drainage Contractor',
+          recognizedBy: {
+            '@type': 'Organization',
+            name: 'NDS'
+          }
+        }
+      ],
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '505 Wood Nymph Lane',
+        addressLocality: 'Chesapeake',
+        addressRegion: 'VA',
+        postalCode: SITE.postalCode,
+        addressCountry: 'US'
+      },
+      sameAs: [
+        'https://www.facebook.com/RainDrainsLLC',
+        'https://www.instagram.com/raindrainsva?igsh=YTJ0eWwxYTFyZWF3',
+        'https://www.youtube.com/channel/UC9PVz8xYLHmUYex5pLhV40g',
+        'https://www.yelp.com/biz/rain-drains-chesapeake',
+        'https://www.google.com/maps?cid=1747587203649334257',
+        'https://www.bing.com/maps?ss=id.local_ypid%3A%22YNCE3AFF4B4CE8CB34%22',
+        'https://www.thumbtack.com/va/chesapeake/landscape-grading-contractors/rain-drains-llc/service/561255466262691845'
+      ]
+    }
   }
 }
 
