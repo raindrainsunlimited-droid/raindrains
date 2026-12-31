@@ -182,6 +182,7 @@ export const SERVICES = [
         { title: 'Retention Pond Outfall & Overflow Pipes', text: 'Replacing failed or crushed corrugated metal outfalls with smooth-wall HDPE or solid PVC lines to keep your storm ponds discharging at legal, properly sized capacities.' },
         { title: 'Underground Roof Runoff Mains', text: 'Linking multi-building downspout networks into centralized subterranean storm mains to keep foundation zones bone dry across commercial strips and condo units.' },
         { title: 'Turnkey Site Restoration', text: 'We don’t leave open trenches or ruined grounds. We complete the job with full asphalt patching, concrete curb restoration, and multi-lift soil compaction.' },
+        { title: 'Commercial Hydrojetting & Culvert Maintenance', text: 'Beyond new installation, we offer scheduled <a class="inline-link" href="/hydrojet-cleanout-1/">hydrojetting</a> for existing parking lot storm networks, retention pond outfalls, and commercial or HOA culverts, clearing silt, sand, and root intrusion without excavation whenever the pipe itself is still structurally sound.' },
       ],
     },
     faqHeading: 'Commercial Property & HOA Management Q&A',
@@ -489,6 +490,7 @@ export const SERVICES = [
       { q: 'How do I know if my driveway culvert needs to be replaced?', a: 'The clearest signs are water backing up and pooling in your front yard during storms, a sagging or visibly crushed pipe at the ditch line, or soil eroding and sinking around the ends of the pipe. Any of these mean the culvert is undersized, failing structurally, or both — and it will only get worse with the next heavy storm.' },
       { q: 'Do I need a permit to replace a driveway culvert?', a: 'In most cases, yes — driveway culverts typically fall under VDOT right-of-way rules or local municipal drainage codes, depending on your city or county. We handle this research and permitting for you as part of every installation.' },
       { q: 'What size culvert pipe do I need?', a: 'It depends on how much water your roadside ditch carries during a heavy storm, which is driven by the size of the drainage area upstream of your driveway — not just the width of your current pipe. Installing an undersized pipe is one of the most common causes of culvert failure, so we calculate the correct size for your specific ditch rather than just matching what’s already there.' },
+      { q: 'My culvert is backed up. Does it need to be replaced, or can it just be cleaned?', a: 'If the pipe itself is still structurally sound and the blockage is silt, sand, or root intrusion, it usually just needs clearing, not replacement. Our <a class="inline-link" href="/hydrojet-cleanout-1/">hydrojet cleanout service</a> handles exactly that, for residential, commercial, and municipal culverts alike, often at a fraction of the cost of a full dig-out. We only recommend replacement when the pipe has actually collapsed, crushed, or separated at the joints.' },
     ],
     areaList: {
       heading: 'Serving All Local Districts & Crossings',
@@ -687,14 +689,35 @@ export const SERVICES = [
     slug: 'hydrojet-cleanout-1',
     name: 'Hydrojet Cleanout',
     seoTitle: 'Hydrojet Drainage System Cleanout Services Virginia Beach, Chesapeake, Virginia & North Carolina - Rain Drains',
-    short: 'Commercial-grade hydrojetting that blasts away compacted silt, sand and invasive roots to restore clogged drainage lines to full capacity.',
+    short: 'Commercial-grade hydrojetting and culvert cleaning that blasts away compacted silt, sand and invasive roots to restore clogged drainage lines to full capacity, for homeowners, HOAs, property managers and commercial sites alike.',
     icon: 'jet',
     image: { src: '/img/hydrojet-cleanout.jpg', alt: 'Hydrojet nozzle spraying high-pressure water to clear a clogged drainage line' },
     body: [
       'When a heavy-duty yard drain, French drain, downspout extension, or culvert pipe becomes packed solid with mud, invasive roots, sand, or thick organic debris, a standard plumbing snake or mechanical auger will not solve the problem. A traditional metal cable snake merely punches a temporary hole through the blockage, leaving the surrounding walls caked in silt, which leads to immediate re-clogging during the next heavy storm.',
       'True restoration requires professional hydrojet drainage system cleanout services. Hydrojetting utilizes commercial-grade, multi-directional high-pressure water streams to blast away compressed sediment, slice cleanly through invasive roots, and thoroughly scrub the interior walls of your underground pipes. We specialize in clearing and flushing out subsurface stormwater grids to restore your property’s drainage infrastructure to full capacity.',
+      'The same process scales from a single-family yard drain up to full commercial parking lot networks, retention pond outfalls, and roadside culverts. Property managers, HOA boards, and municipal subcontractors rely on us for scheduled maintenance jetting that keeps large-scale stormwater systems and culvert crossings running at full capacity year-round.',
     ],
-    bullets: ['Clears roots, silt & debris', 'No digging required', 'Recommended every 2–3 years', 'Extends the life of your system'],
+    bullets: ['Clears roots, silt & debris', 'No digging required', 'Commercial, HOA & culvert cleaning available', 'Recommended every 2–3 years', 'Extends the life of your system'],
+    subServices: {
+      heading: 'Residential, Commercial & Culvert Hydrojetting',
+      items: [
+        {
+          title: 'Residential Yard & Foundation Line Cleanouts',
+          intro: 'French drains, downspout extensions, and yard drain networks that have slowed down or backed up after years of silt, sand, or root buildup.',
+          bullets: ['Restores full flow without re-excavating the line', 'Safe for smooth-wall PVC and HDPE piping', 'Typically completed in a single visit'],
+        },
+        {
+          title: 'Commercial & HOA Storm Drain Networks',
+          intro: 'Parking lot catch basins, retention pond outfall pipes, and multi-building roof-runoff mains accumulate far more debris than a single-family yard line, especially after nearby construction or a heavy leaf season. We scale our jetting equipment and scheduling to match commercial-size networks without shutting down parking or resident access.',
+          bullets: ['Scheduled maintenance contracts available for property managers and HOA boards', 'Minimal disruption to parking, traffic, and business operations', 'Paired with camera inspection to document pipe condition for board reports or capital planning'],
+        },
+        {
+          title: 'Commercial & Municipal Culvert Cleaning',
+          intro: 'A clogged culvert under a commercial entrance, HOA roadway, or roadside ditch crossing doesn\u2019t always need to be dug up and replaced. If the pipe itself is structurally sound, hydrojetting clears the silt, sand, and root intrusion blocking it, often at a fraction of the cost of full replacement.',
+          bullets: ['Clears silt-packed and root-choked culverts without excavation', 'Restores flow capacity ahead of inspections or storm season', 'If the pipe has actually collapsed, we handle it through our <a class="inline-link" href="/culvert-pipe-installation-1/">culvert installation service</a> instead'],
+        },
+      ],
+    },
     challenges: {
       heading: 'Why Coastal Drainage Systems Get Blocked Up',
       intro: 'Subsurface exterior drains manage massive volumes of debris-laden runoff, making them uniquely susceptible to specific types of structural blockages over time:',
@@ -702,11 +725,13 @@ export const SERVICES = [
         { title: 'The Silt & Clay Pack', text: 'In communities like Chesapeake and Suffolk, stormwater carries fine clay particles into underground lines. Over time, this clay settles to the bottom of horizontal pipes, baking into a dense, rock-hard mud pack that standard water pressure from a garden hose can never move.' },
         { title: 'The Sandy Coastal Infiltration', text: 'In sandy soil corridors like Virginia Beach and Currituck County, high-volume downpours force fine sand through micro-fissures or unsealed pipe joints. The sand settles inside the lines, acting like heavy cement that chokes off water velocity.' },
         { title: 'Tree Root Intrusions', text: 'In historic or heavily wooded residential zones like Norfolk, Portsmouth, Hampton, and Yorktown, tree and landscape roots naturally seek out moisture. They break through pipe joins, forming massive, sponge-like root balls inside downspout lines and French drains that trap debris and cause immediate yard flooding.' },
+        { title: 'Large-Scale Commercial & Parking Lot Debris', text: 'Commercial parking lots, retail pads, and HOA common areas generate far more sediment and surface debris than a single-family yard, especially with nearby construction or heavy vehicle traffic tracking in sand and grit. That debris concentrates in catch basins and the storm mains connecting them, requiring higher-volume jetting equipment than a standard residential cleanout.' },
       ],
     },
     process: {
       heading: 'The Hydrojetting Process: How We Scour the Lines',
       items: [
+        { title: 'Camera Inspection & Diagnosis', text: 'For commercial systems, culverts, or any line where the cause of the blockage isn\u2019t obvious, we run a camera inspection first to confirm exactly what we\u2019re dealing with, silt, roots, a collapsed section, or a separated joint, before committing to a jetting approach.' },
         { title: 'Cleanout Locator & Entry Setup', text: 'We locate your system’s existing inline cleanout ports or strategically access the network from discharge points like catch basins, culverts, or pop-up emitters to establish a clear run into the main lines.' },
         { title: 'Calibrating Multi-Directional Jets', text: 'We select a specialized jetting nozzle tailored to your specific blockage — such as a forward-penetrating nozzle to split dense mud walls, or a spinning root-cutter head to slice away invasive fibers.' },
         { title: 'High-Pressure Hydro-Scouring', text: 'The hydrojet hose is mechanically fed up into the line. While traveling, rear-facing water jets propel the nozzle forward with incredible velocity while simultaneously blasting dirt, sand, and roots backward out of the pipe.' },
@@ -718,14 +743,18 @@ export const SERVICES = [
       { q: 'Will hydrojetting destroy my underground plastic or PVC drainage pipes?', a: 'Not when executed by an experienced professional. We meticulously tune our jetting rigs to match the exact material profile of your underground lines. For heavy-duty, smooth-wall rigid PVC or corrugated pipes we can apply high-velocity pressures safely to sweep out stubborn sediment. If your property relies on fragile, thin-walled corrugated piping, traditional high-pressure jetting can easily rip through the seams; in those cases, we adapt our system to a low-pressure, high-volume hydraulic flush to safely clear the line without causing structural collapse.' },
       { q: 'Will you be able to replace or repair components if lines need to be repaired?', a: 'If our jetting process reveals that a pipe has completely collapsed due to tree roots or heavy vehicle compaction, we perform localized excavations to cut out the failure zone. When we rebuild these sections or add brand-new inline access ports, we never use cheap residential plastics. This helps keep your newly cleared lines properly aligned and operational for decades.' },
       { q: 'How often should my property’s drainage system be jet-cleaned?', a: 'For properties with high tree canopy coverage (common in areas like Smithfield, Carrollton, or Camden County), or low-lying sites facing heavy sand runoff near Moyock and Virginia Beach, we recommend a preventative hydrojet maintenance flush every 2 to 3 years. Keeping your underground lines scoured clear prevents sudden, catastrophic backups during major seasonal storms, hurricanes, or coastal Nor’easters when your drainage system needs to perform at full capacity.' },
+      { q: 'Do you offer hydrojetting for commercial properties, parking lots, or HOA common areas, or only residential yards?', a: 'Both. We service everything from a single French drain behind a house to full commercial parking lot storm networks and HOA-wide maintenance contracts. The equipment and approach scale to the size of the line; the process itself doesn\u2019t change.' },
+      { q: 'Can hydrojetting clear a clogged culvert, or does it need to be replaced?', a: 'If the culvert pipe itself is structurally sound and the blockage is silt, sand, or root intrusion, hydrojetting clears it without excavation. We only recommend replacement, through our <a class="inline-link" href="/culvert-pipe-installation-1/">culvert installation service</a>, when the pipe has actually collapsed or crushed.' },
+      { q: 'Do you offer a camera inspection before jetting?', a: 'Yes, especially for commercial systems and culverts where confirming the actual cause of the blockage matters before choosing a jetting approach. It also gives property managers and HOA boards documented video of pipe condition for capital planning or board reports.' },
+      { q: 'Do you offer ongoing maintenance contracts for commercial or HOA properties?', a: 'Yes. Many commercial and HOA clients schedule a preventative jetting pass every 2 to 3 years, or more often for heavy tree canopy or high-traffic lots, rather than waiting for a backup. We can set up a recurring schedule as part of your property\u2019s maintenance plan.' },
     ],
     areaList: {
       heading: 'Proudly Servicing All Local Coastal & Suburban Trade Corridors',
       areas: ['Virginia Beach', 'Chesapeake', 'Suffolk', 'Norfolk', 'Portsmouth', 'Smithfield', 'Carrollton', 'Hampton', 'Yorktown', 'Moyock', 'Currituck County', 'Camden County'],
     },
     cta: {
-      heading: 'Are your yard drains backed up and bubbling over?',
-      sub: 'Don’t let packed mud and invasive roots ruin your property’s drainage infrastructure. Contact us today to schedule an expert on-site hydrojet cleanout evaluation.',
+      heading: 'Are your yard drains, commercial storm lines, or culverts backed up?',
+      sub: 'Don’t let packed mud and invasive roots ruin your drainage infrastructure. Contact us today to schedule an expert on-site hydrojet cleanout evaluation, residential, commercial, or culvert.',
     },
   },
 ]
