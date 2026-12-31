@@ -183,6 +183,7 @@ export const SERVICES = [
         { title: 'Underground Roof Runoff Mains', text: 'Linking multi-building downspout networks into centralized subterranean storm mains to keep foundation zones bone dry across commercial strips and condo units.' },
         { title: 'Turnkey Site Restoration', text: 'We don’t leave open trenches or ruined grounds. We complete the job with full asphalt patching, concrete curb restoration, and multi-lift soil compaction.' },
         { title: 'Commercial Hydrojetting & Culvert Maintenance', text: 'Beyond new installation, we offer scheduled <a class="inline-link" href="/hydrojet-cleanout-1/">hydrojetting</a> for existing parking lot storm networks, retention pond outfalls, and commercial or HOA culverts, clearing silt, sand, and root intrusion without excavation whenever the pipe itself is still structurally sound.' },
+        { title: 'HOA & Commercial Culvert Crossings', text: 'When a community road or commercial site entrance culvert has actually failed structurally rather than just blocked, we size and install a replacement rated for sustained heavy-vehicle traffic through our <a class="inline-link" href="/culvert-pipe-installation-1/">culvert installation service</a>.' },
       ],
     },
     faqHeading: 'Commercial Property & HOA Management Q&A',
@@ -440,23 +441,45 @@ export const SERVICES = [
     slug: 'culvert-pipe-installation-1',
     name: 'Culvert Pipe Installation',
     seoTitle: 'Culvert Pipe Installation Virginia Beach, Chesapeake, Virginia & North Carolina - Rain Drains',
-    short: 'Commercial-grade culvert pipe installation and structural rebuilding built to handle heavy coastal runoff and withstand heavy vehicle traffic for decades.',
+    short: 'Commercial-grade culvert pipe installation and structural rebuilding for residential driveways, HOA roadways, and commercial or municipal crossings, built to handle heavy coastal runoff and withstand heavy vehicle traffic for decades.',
     icon: 'pipe',
     image: { src: '/img/culvert-pipe-installation.jpg', alt: 'Newly installed culvert pipe with rip-rap stone at a driveway entrance' },
     body: [
       'A properly installed driveway culvert is the single most critical element of your property’s exterior drainage system. In rural, suburban, and rapidly growing coastal communities, roadside ditches and swales act as the municipal highway for stormwater.',
       'If your driveway crossing has a collapsed, undersized, or improperly pitched pipe, it acts like a dam — backing up thousands of gallons of water, flooding your front yard, eroding your driveway, and potentially creating severe legal and structural liabilities.',
       'We provide commercial-grade culvert pipe installation, replacement, and structural rebuilding designed to handle heavy coastal runoff and withstand heavy vehicle traffic for decades.',
+      'From a single residential driveway crossing to HOA-maintained community roads, commercial site entrances, and municipal subcontract work, we size pipe diameter, material, and load rating to the actual traffic and water volume the crossing has to carry, not a single standard pipe for every job.',
     ],
-    bullets: ['Sized to handle ditch & storm flow', 'Permits researched and obtained', 'Prevents driveway washouts', 'Durable, code-compliant pipe'],
-    sectionOrder: ['challenges', 'features', 'process', 'note', 'faqs', 'areaList'],
+    bullets: ['Sized to handle ditch & storm flow', 'Permits researched and obtained', 'Residential, HOA & commercial crossings', 'Prevents driveway washouts', 'Durable, code-compliant pipe'],
+    sectionOrder: ['subServices', 'challenges', 'features', 'process', 'note', 'faqs', 'areaList'],
+    subServices: {
+      heading: 'Residential, Commercial & Municipal Culvert Installation',
+      items: [
+        {
+          title: 'Residential Driveway Culverts',
+          intro: 'A single driveway crossing over a roadside ditch, sized and pitched to handle your specific lot\u2019s drainage area without backing up.',
+          bullets: ['Matched to your ditch\u2019s actual storm volume, not just the existing pipe size', 'Permits and VDOT right-of-way paperwork handled for you', 'Rip-rap armored ends to prevent future scouring'],
+        },
+        {
+          title: 'HOA & Commercial Roadway Crossings',
+          intro: 'Community roads, retail site entrances, and commercial parking areas see heavier, more frequent traffic than a single driveway, and a culvert sized for residential use will fail quickly under that load. We size and rate these crossings for sustained heavy-vehicle traffic rather than occasional passenger cars.',
+          bullets: ['Heavier load-class pipe and compaction specs for daily commercial and delivery traffic', 'Sized for larger upstream drainage areas feeding HOA and commercial sites', 'Coordinated scheduling to avoid disrupting business operations or resident access'],
+        },
+        {
+          title: 'Municipal & Subcontract Crossings',
+          intro: 'We also perform culvert installation and replacement as a subcontractor on municipal and larger civil projects, built to meet VDOT and local drainage board specifications.',
+          bullets: ['Reinforced Concrete Pipe (RCP) and heavy dual-wall HDPE to meet municipal specs', 'Full documentation and permitting support for public right-of-way work', 'Existing culverts that only need clearing, not replacement, are handled through our <a class="inline-link" href="/hydrojet-cleanout-1/">hydrojet cleanout service</a> instead'],
+        },
+      ],
+    },
     challenges: {
       heading: 'Why Culvert Installations Fail in Our Coastal Districts',
-      intro: 'Culvert installation requires precise planning. Because of our unique local geography and high water tables, simple DIY approaches or cut-corner installations fail rapidly due to three primary regional factors:',
+      intro: 'Culvert installation requires precise planning. Because of our unique local geography and high water tables, simple DIY approaches or cut-corner installations fail rapidly due to four primary factors:',
       items: [
         { title: 'Improper Pipe Sizing (The Bottleneck Effect)', text: 'In expanding rural-suburban corridors like Chesapeake, Suffolk, and Currituck County, regional storm volumes can increase dramatically as new homes are built up the road. Installing an undersized pipe causes immediate upstream pooling and dangerous localized flooding during heavy storms.' },
         { title: 'Saturated Soil Settling & Crushing', text: 'In low-lying, soft-soil areas like Virginia Beach, Norfolk, Portsmouth, and parts of Camden County, cheap thin-walled plastic pipes easily deform and bow under the weight of heavy delivery trucks or construction equipment if they lack a properly compacted aggregate foundation.' },
         { title: 'Erosion and "Scouring" at the Ends', text: 'Without concrete headwalls, rip-rap stone reinforcement, or proper soil stabilization, rushing water will slowly scour out the dirt around the pipe’s mouth. This creates hollow cavities beneath your driveway that eventually lead to a catastrophic cave-in.' },
+        { title: 'Undersized Pipe Under Heavy Commercial or HOA Traffic', text: 'A culvert sized correctly for a single-family driveway will crush, deform, or settle unevenly much faster under the repeated weight of delivery trucks, trash trucks, and daily commercial traffic. Commercial and HOA crossings need a higher load class and deeper compacted bedding than a standard residential installation, not just a wider pipe.' },
       ],
     },
     features: {
@@ -466,12 +489,14 @@ export const SERVICES = [
       items: [
         { title: 'Dual-Wall High-Density Polyethylene (HDPE)', text: 'These pipes feature a corrugated exterior shell for massive structural load-bearing strength and a smooth interior lining that maximizes water velocity, preventing silt and debris from settling and clogging the line.' },
         { title: 'Reinforced Concrete Pipe (RCP)', text: 'A proven, heavy-duty standard for heavy commercial crossings, large-scale rural ditches, and areas requiring minimal soil cover over the pipe.' },
+        { title: 'Load-Rated for Heavy & Commercial Traffic', text: 'We spec pipe wall thickness, bedding depth, and compaction density to the actual traffic load a crossing will carry, residential passenger vehicles, HOA community traffic, or daily commercial and delivery truck routes, rather than defaulting to a single standard across every job.' },
       ],
     },
     process: {
       heading: 'Our Laser-Guided Culvert Installation Process',
       intro: 'Every culvert crossing we build follows a strict structural blueprint designed to maintain flow alignment and resist shifting under heavy pressure.',
       items: [
+        { title: 'Existing Culvert Assessment', text: 'Before any excavation, we confirm whether the existing pipe is actually failing structurally or just blocked with silt, sand, or roots. If it\u2019s only blocked, a <a class="inline-link" href="/hydrojet-cleanout-1/">hydrojet cleanout</a> often restores it without digging at all; we only move to full replacement when the pipe itself has collapsed, crushed, or separated at the joints.' },
         { title: 'Laser-Transit Grade Setting', text: 'We calculate the exact upstream and downstream elevations of your roadside ditch using laser transits. We match the new pipe to the natural flow line of the channel so water flows through instead of idling or backing up.' },
         { title: 'Ditch Clearing & Trenching: Excavation', text: 'We excavate the existing failed pipe, clearing out accumulated silt, invasive roots, and collapsed dirt to restore the original design width of the water channel.' },
         { title: 'Crushed Stone Aggregates: Foundational Bedding', text: 'We lay a foundational bedding of washed #57 drainage stone or dense-grade aggregate. This solid bed prevents the pipe from settling unevenly over time and shifting out of pitch.' },
@@ -491,14 +516,17 @@ export const SERVICES = [
       { q: 'Do I need a permit to replace a driveway culvert?', a: 'In most cases, yes — driveway culverts typically fall under VDOT right-of-way rules or local municipal drainage codes, depending on your city or county. We handle this research and permitting for you as part of every installation.' },
       { q: 'What size culvert pipe do I need?', a: 'It depends on how much water your roadside ditch carries during a heavy storm, which is driven by the size of the drainage area upstream of your driveway — not just the width of your current pipe. Installing an undersized pipe is one of the most common causes of culvert failure, so we calculate the correct size for your specific ditch rather than just matching what’s already there.' },
       { q: 'My culvert is backed up. Does it need to be replaced, or can it just be cleaned?', a: 'If the pipe itself is still structurally sound and the blockage is silt, sand, or root intrusion, it usually just needs clearing, not replacement. Our <a class="inline-link" href="/hydrojet-cleanout-1/">hydrojet cleanout service</a> handles exactly that, for residential, commercial, and municipal culverts alike, often at a fraction of the cost of a full dig-out. We only recommend replacement when the pipe has actually collapsed, crushed, or separated at the joints.' },
+      { q: 'Do you install or replace culverts for commercial properties, HOAs, or municipal projects, not just residential driveways?', a: 'Yes. We size and rate every crossing to the traffic and water volume it actually has to handle, from a single-family driveway to HOA community roads, commercial site entrances, and municipal subcontract work.' },
+      { q: 'What\u2019s different about a commercial or HOA culvert crossing compared to a residential driveway culvert?', a: 'Mainly load rating and pipe diameter. Commercial and HOA crossings see heavier, more frequent traffic and often a larger upstream drainage area, so we spec thicker-wall pipe, deeper compacted bedding, and sometimes Reinforced Concrete Pipe (RCP) instead of standard HDPE to handle it.' },
+      { q: 'Do you handle culvert work as a subcontractor on municipal or civil projects?', a: 'Yes, we perform culvert installation and replacement as a subcontractor on municipal and larger civil site work, built to VDOT and local drainage board specifications, with full permitting documentation.' },
     ],
     areaList: {
       heading: 'Serving All Local Districts & Crossings',
       areas: ['Virginia Beach', 'Chesapeake', 'Suffolk', 'Norfolk', 'Portsmouth', 'Smithfield', 'Carrollton', 'Hampton', 'Yorktown', 'Moyock', 'Currituck County', 'Camden County'],
     },
     cta: {
-      heading: 'Is a failing culvert pipe threatening your driveway?',
-      sub: 'Don’t wait for the city to issue a citation or for the next coastal storm to wash out your access point. Contact us today to schedule an expert on-site structural evaluation and laser grade audit.',
+      heading: 'Is a failing culvert pipe threatening your driveway, HOA road, or commercial site?',
+      sub: 'Don’t wait for the city to issue a citation or for the next coastal storm to wash out your access point. Contact us today to schedule an expert on-site structural evaluation and laser grade audit, residential, HOA, commercial, or municipal.',
     },
   },
   {
