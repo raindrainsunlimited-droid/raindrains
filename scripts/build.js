@@ -873,7 +873,10 @@ function timeOffEmployeePage() {
         </div>
         <div class="tof-field"><label for="hoursPerDay">Hours/day</label><select id="hoursPerDay" name="hoursPerDay"></select></div>
         <div class="tof-field"><label for="startDate">Start date</label><input id="startDate" name="startDate" type="date" required></div>
-        <div class="tof-field"><label for="endDate">End date</label><input id="endDate" name="endDate" type="date" required></div>
+        <div class="tof-field">
+          <label for="endDate">End date</label><input id="endDate" name="endDate" type="date" required>
+          <div class="tof-muted" id="endDateHint" style="margin-top:4px"></div>
+        </div>
       </div>
       <p class="tof-muted">Weekends are never counted as leave — only Monday through Friday in your date range uses PTO/sick hours. Sick leave never asks for a reason. For a same-day sick absence, also call or text Bryson directly, since this form alone may not reach him in time.</p>
       <button class="btn btn-primary" type="submit">Submit request</button>
@@ -881,11 +884,27 @@ function timeOffEmployeePage() {
       <div id="requestWarnings"></div>
     </form>
   </div>
+  <div class="tof-card" id="changeCard" style="display:none">
+    <h2 id="changeCardTitle">Change request</h2>
+    <form id="changeForm">
+      <input type="hidden" name="requestId">
+      <div class="tof-grid-2">
+        <div class="tof-field"><label for="changeStartDate">Start date</label><input id="changeStartDate" name="startDate" type="date" required></div>
+        <div class="tof-field"><label for="changeEndDate">End date</label><input id="changeEndDate" name="endDate" type="date" required></div>
+        <div class="tof-field"><label for="changeHoursPerDay">Hours/day</label><select id="changeHoursPerDay" name="hoursPerDay"><option value="4">4 hours/day</option><option value="8">8 hours/day</option></select></div>
+      </div>
+      <p class="tof-muted">Sick leave never asks for a reason. If this request is already approved, the current approval stays in effect while Bryson reviews this change.</p>
+      <button class="btn btn-primary" type="submit">Submit change</button>
+      <button class="btn btn-ghost" type="button" id="changeCancelBtn">Never mind</button>
+      <div class="tof-error" id="changeError"></div>
+      <div id="changeWarnings"></div>
+    </form>
+  </div>
   <div class="tof-card">
     <h2>Your request history</h2>
     <table class="tof-table">
-      <thead><tr><th>Type</th><th>Dates</th><th>Hours</th><th>Status</th></tr></thead>
-      <tbody id="requestsBody"><tr><td colspan="4" class="tof-muted">Loading…</td></tr></tbody>
+      <thead><tr><th>Type</th><th>Dates</th><th>Hours</th><th>Status</th><th></th></tr></thead>
+      <tbody id="requestsBody"><tr><td colspan="5" class="tof-muted">Loading…</td></tr></tbody>
     </table>
   </div>
 </div>
@@ -910,6 +929,14 @@ function timeOffAdminPage() {
     <table class="tof-table">
       <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Hours</th><th>Flags</th><th></th></tr></thead>
       <tbody id="pendingBody"><tr><td colspan="6" class="tof-muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="tof-card">
+    <h2>Pending sick-leave changes</h2>
+    <p class="tof-muted">An employee proposed a change or cancellation to an already-approved sick request. The original approval stays in effect until you decide.</p>
+    <table class="tof-table">
+      <thead><tr><th>Employee</th><th>Currently approved</th><th>Proposed</th><th>Flags</th><th></th></tr></thead>
+      <tbody id="pendingChangesBody"><tr><td colspan="5" class="tof-muted">Loading…</td></tr></tbody>
     </table>
   </div>
   <div class="tof-card">

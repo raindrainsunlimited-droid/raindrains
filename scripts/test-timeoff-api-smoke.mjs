@@ -52,6 +52,8 @@ const { default: logout } = await import('../api/auth/logout.js')
 const { default: createRequest } = await import('../api/requests/create.js')
 const { default: listRequests } = await import('../api/requests/list.js')
 const { default: decide } = await import('../api/requests/decide.js')
+const { default: change } = await import('../api/requests/change.js')
+const { default: decideChange } = await import('../api/requests/decide-change.js')
 const { default: employees } = await import('../api/admin/employees.js')
 const { default: balances } = await import('../api/admin/balances.js')
 const { default: changePassword } = await import('../api/auth/change-password.js')
@@ -112,6 +114,20 @@ const { createSessionCookie } = await import('../api/_lib/auth.js')
   const { req, res } = mockReqRes({ method: 'POST', body: { requestId: '1', decision: 'approved' } })
   await decide(req, res)
   check('decide with no session returns 401', res.statusCode === 401)
+}
+
+// --- requests/change: no session -> 401 ---
+{
+  const { req, res } = mockReqRes({ method: 'POST', body: { requestId: '1', isCancellation: true } })
+  await change(req, res)
+  check('change with no session returns 401', res.statusCode === 401)
+}
+
+// --- requests/decide-change: no session -> 401 ---
+{
+  const { req, res } = mockReqRes({ method: 'POST', body: { requestId: '1', decision: 'approved' } })
+  await decideChange(req, res)
+  check('decide-change with no session returns 401', res.statusCode === 401)
 }
 
 // --- admin/employees: no session -> 401 ---

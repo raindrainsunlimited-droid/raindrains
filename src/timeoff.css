@@ -24,6 +24,9 @@
 .tof-badge-pending{background:#fff4dc;color:#6b4c06}
 .tof-badge-approved{background:#e2f6ea;color:#14713f}
 .tof-badge-denied{background:#fde4e1;color:#9a1d11}
+.tof-badge-cancelled{background:#eef0f3;color:#51586b}
+.tof-change-pill{display:inline-block;background:#fff4dc;color:#6b4c06;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;margin-top:6px}
+.tof-row-actions button[data-change],.tof-row-actions button[data-cancel]{font-size:12px;padding:5px 10px}
 .tof-warn{background:#fff4dc;border:1px solid #f0c572;color:#6b4c06;border-radius:10px;padding:10px 14px;font-size:13.5px;margin-top:10px}
 .tof-row-actions{display:flex;gap:8px}
 .tof-row-actions button{padding:6px 14px;font-size:13px}

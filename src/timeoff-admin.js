@@ -2,6 +2,7 @@ import { apiFetch, formatDate, badgeClass, escapeHtml } from './timeoff-client.j
 import { computeAvailableBalance } from './timeoff/rules.js'
 
 const pendingBody = document.getElementById('pendingBody')
+const pendingChangesBody = document.getElementById('pendingChangesBody')
 const allBody = document.getElementById('allBody')
 const employeesBody = document.getElementById('employeesBody')
 const addEmployeeForm = document.getElementById('addEmployeeForm')
@@ -35,6 +36,26 @@ function renderRequests() {
       )
       .join('') || `<tr><td colspan="6" class="tof-muted">No pending requests.</td></tr>`
 
+  const pendingChanges = requests.filter((r) => r.status === 'approved' && r.pendingChange)
+  pendingChangesBody.innerHTML =
+    pendingChanges
+      .map((r) => {
+        const proposed = r.pendingChange.isCancellation
+          ? '<span class="tof-change-pill">Cancel this request</span>'
+          : `<span class="tof-date-range">${formatDate(r.pendingChange.startDate)} – ${formatDate(r.pendingChange.endDate)}</span> (${r.pendingChange.hoursPerDay}h/day, ${r.pendingChange.totalHours}h total)`
+        return `<tr>
+          <td data-label="Employee">${employeeName(r.employeeId)}</td>
+          <td data-label="Currently approved"><span class="tof-date-range">${formatDate(r.startDate)} – ${formatDate(r.endDate)}</span> (${r.totalHours}h)</td>
+          <td data-label="Proposed">${proposed}</td>
+          <td data-label="Flags">${(r.changeWarnings || []).map((w) => `<div class="tof-warn">${escapeHtml(w)}</div>`).join('') || '<span class="tof-muted">None</span>'}</td>
+          <td class="tof-row-actions">
+            <button class="btn btn-green" data-approve-change="${r.id}">Approve change</button>
+            <button class="btn btn-ghost" data-deny-change="${r.id}">Deny change</button>
+          </td>
+        </tr>`
+      })
+      .join('') || `<tr><td colspan="5" class="tof-muted">No pending changes.</td></tr>`
+
   allBody.innerHTML = requests
     .map(
       (r) => `<tr>
@@ -49,11 +70,22 @@ function renderRequests() {
 
   pendingBody.querySelectorAll('[data-approve]').forEach((btn) => btn.addEventListener('click', () => decide(btn.dataset.approve, 'approved')))
   pendingBody.querySelectorAll('[data-deny]').forEach((btn) => btn.addEventListener('click', () => decide(btn.dataset.deny, 'denied')))
+  pendingChangesBody.querySelectorAll('[data-approve-change]').forEach((btn) => btn.addEventListener('click', () => decideChange(btn.dataset.approveChange, 'approved')))
+  pendingChangesBody.querySelectorAll('[data-deny-change]').forEach((btn) => btn.addEventListener('click', () => decideChange(btn.dataset.denyChange, 'denied')))
 }
 
 async function decide(requestId, decision) {
   try {
     await apiFetch('/api/requests/decide', { method: 'POST', body: { requestId, decision } })
+    await loadRequests()
+  } catch (err) {
+    errorBanner.textContent = err.message
+  }
+}
+
+async function decideChange(requestId, decision) {
+  try {
+    await apiFetch('/api/requests/decide-change', { method: 'POST', body: { requestId, decision } })
     await loadRequests()
   } catch (err) {
     errorBanner.textContent = err.message

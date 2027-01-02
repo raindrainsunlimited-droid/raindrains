@@ -28,6 +28,8 @@ const meHandler = (await import('../api/me.js')).default
 const createRequestHandler = (await import('../api/requests/create.js')).default
 const listRequestsHandler = (await import('../api/requests/list.js')).default
 const decideRequestHandler = (await import('../api/requests/decide.js')).default
+const changeRequestHandler = (await import('../api/requests/change.js')).default
+const decideChangeHandler = (await import('../api/requests/decide-change.js')).default
 const employeesHandler = (await import('../api/admin/employees.js')).default
 const balancesHandler = (await import('../api/admin/balances.js')).default
 
@@ -115,6 +117,24 @@ class Browser {
     if (res.json && res.json.csrfToken) this.csrfToken = res.json.csrfToken
     return res
   }
+}
+
+// Creates a fresh employee, logs them in through the real handlers, and
+// clears the forced-password-change gate, returning a ready-to-use Browser
+// plus the employee's id. Used by the sick-leave change/cancel tests below
+// so each scenario gets an isolated employee with no leftover requests or
+// balance history from earlier checks.
+async function setupFreshEmployee(username, displayName, { sickBalanceHours = 40, ptoBalanceHours = 0, balancesAsOf = '2020-01-01' } = {}) {
+  const { getStorage } = await import('../api/_lib/storage.js')
+  const storage = await getStorage()
+  const employee = await storage.createEmployee({
+    username, passwordHash: await hashPassword(`${username}-temp-pw-001`), displayName, email: `${username}@example.com`,
+    role: 'employee', hireDate: '2020-01-01', ptoBalanceHours, sickBalanceHours, balancesAsOf,
+  })
+  const browser = new Browser()
+  await browser.call(loginHandler, { method: 'POST', body: { username, password: `${username}-temp-pw-001` } })
+  await browser.call(changePasswordHandler, { method: 'POST', body: { newPassword: `${username}-real-password-999` } })
+  return { browser, employeeId: employee.id }
 }
 
 // ---------------------------------------------------------------------
@@ -326,6 +346,119 @@ await check('end-to-end via real handlers: admin sets a balance-as-of cutoff, ap
   const own = filterRequestsForEmployee(all, empAId)
   const available = computeAvailableBalance({ storedBalanceHours: employee.ptoBalanceHours, otherRequests: own, type: 'pto', balancesAsOf: employee.balancesAsOf })
   assert.equal(available, 0, 'Feb 8-12 is entirely after the Jan 6 cutoff, so the full 40h must be subtracted - this is exactly the case Business Brain found broken')
+})
+
+// ---- sick-leave change/cancel workflow, via the real HTTP handlers ----
+// All date ranges below are sub-ranges of 2027-02-08..2027-02-12 (confirmed
+// Mon-Fri, per the balance-cutoff scenarios above) or the following week
+// 2027-02-15..2027-02-19 (same weekday pattern, 7 days later), so every
+// range used here is guaranteed to contain no weekend.
+
+await check('sick change: a still-PENDING request is updated in place directly, no approval gate', async () => {
+  const { browser, employeeId } = await setupFreshEmployee('carol', 'Carol C')
+  const created = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-15', endDate: '2027-02-16', hoursPerDay: 8 } })
+  assert.equal(created.statusCode, 201)
+  assert.equal(created.json.request.status, 'pending')
+  assert.equal(created.json.request.totalHours, 16)
+
+  const changed = await browser.call(changeRequestHandler, { method: 'POST', body: { requestId: created.json.request.id, startDate: '2027-02-15', endDate: '2027-02-17', hoursPerDay: 8 } })
+  assert.equal(changed.statusCode, 200)
+  assert.equal(changed.json.status, 'updated')
+  assert.equal(changed.json.request.status, 'pending', 'still pending - a change to a not-yet-decided request needs no approval')
+  assert.equal(changed.json.request.endDate, '2027-02-17')
+  assert.equal(changed.json.request.totalHours, 24)
+})
+
+await check('sick change: extending an APPROVED request proposes a change while the original approval stays fully in effect; denying it discards the proposal untouched; approving it applies it and snapshots the original range', async () => {
+  const { browser: danaBrowser, employeeId } = await setupFreshEmployee('dana', 'Dana D')
+  const created = await danaBrowser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-15', endDate: '2027-02-16', hoursPerDay: 8 } })
+  const requestId = created.json.request.id
+  const approved = await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+  assert.equal(approved.statusCode, 200)
+
+  const proposed = await danaBrowser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-02-15', endDate: '2027-02-18', hoursPerDay: 8 } })
+  assert.equal(proposed.statusCode, 200)
+  assert.equal(proposed.json.status, 'change_pending')
+  assert.equal(proposed.json.request.status, 'approved', 'the original approval stays in effect while the change is pending')
+  assert.equal(proposed.json.request.startDate, '2027-02-15', 'current approved dates are untouched by a pending proposal')
+  assert.equal(proposed.json.request.endDate, '2027-02-16')
+  assert.equal(proposed.json.request.pendingChange.totalHours, 32)
+
+  const secondProposal = await danaBrowser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-02-15', endDate: '2027-02-19', hoursPerDay: 8 } })
+  assert.equal(secondProposal.statusCode, 409, 'only one change can be pending on a request at a time')
+
+  // Admin sees it on the real /api/requests/list endpoint with flags attached.
+  const adminList = await adminBrowser.call(listRequestsHandler, { method: 'GET' })
+  const seen = adminList.json.requests.find((r) => r.id === requestId)
+  assert.ok(seen.pendingChange, 'admin list must surface the pending change')
+  assert.ok(Array.isArray(seen.changeWarnings), 'admin list must attach recomputed warnings for the pending change')
+
+  const denied = await adminBrowser.call(decideChangeHandler, { method: 'POST', body: { requestId, decision: 'denied' } })
+  assert.equal(denied.statusCode, 200)
+  assert.equal(denied.json.request.pendingChange, null)
+  assert.equal(denied.json.request.startDate, '2027-02-15', 'denying a change must leave the original approval completely untouched')
+  assert.equal(denied.json.request.endDate, '2027-02-16')
+
+  const reproposed = await danaBrowser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-02-15', endDate: '2027-02-18', hoursPerDay: 8 } })
+  assert.equal(reproposed.statusCode, 200, 'a new proposal is allowed again now that the previous one was decided')
+
+  const applied = await adminBrowser.call(decideChangeHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+  assert.equal(applied.statusCode, 200)
+  assert.equal(applied.json.request.status, 'approved')
+  assert.equal(applied.json.request.startDate, '2027-02-15')
+  assert.equal(applied.json.request.endDate, '2027-02-18')
+  assert.equal(applied.json.request.totalHours, 32)
+  assert.equal(applied.json.request.originalStartDate, '2027-02-15', "the FIRST approval's range must be snapshotted")
+  assert.equal(applied.json.request.originalEndDate, '2027-02-16')
+  assert.ok(applied.json.request.changeDecidedAt, 'changeDecidedAt must be set once a change is applied')
+  assert.equal(applied.json.request.pendingChange, null)
+})
+
+await check('sick change: a day already on/before balancesAsOf cannot be removed by shortening, but extending past it is still fine', async () => {
+  const { browser, employeeId } = await setupFreshEmployee('erin', 'Erin E', { balancesAsOf: '2027-02-10' }) // locks Feb 8, 9, 10
+  const created = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-08', endDate: '2027-02-10', hoursPerDay: 8 } })
+  const requestId = created.json.request.id
+  await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+
+  const shortened = await browser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-02-08', endDate: '2027-02-09', hoursPerDay: 8 } })
+  assert.equal(shortened.statusCode, 400, 'dropping Feb 10 (locked, on/before balancesAsOf) must be refused')
+  assert.equal(shortened.json.error, 'change_not_allowed')
+
+  const extended = await browser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8 } })
+  assert.equal(extended.statusCode, 200, 'extending forward (keeping every locked day) must still be allowed')
+})
+
+await check('sick change: cancelling a request with a locked day is refused; cancelling one with no locked days is allowed end to end', async () => {
+  const { browser, employeeId } = await setupFreshEmployee('frank', 'Frank F', { balancesAsOf: '2027-02-09' }) // locks Feb 8, 9 only
+
+  const lockedReq = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-08', endDate: '2027-02-09', hoursPerDay: 8 } })
+  await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId: lockedReq.json.request.id, decision: 'approved' } })
+  const blockedCancel = await browser.call(changeRequestHandler, { method: 'POST', body: { requestId: lockedReq.json.request.id, isCancellation: true } })
+  assert.equal(blockedCancel.statusCode, 400)
+
+  const freeReq = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-11', endDate: '2027-02-12', hoursPerDay: 8 } }) // entirely after the cutoff
+  await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId: freeReq.json.request.id, decision: 'approved' } })
+  const allowedCancel = await browser.call(changeRequestHandler, { method: 'POST', body: { requestId: freeReq.json.request.id, isCancellation: true } })
+  assert.equal(allowedCancel.statusCode, 200)
+  assert.equal(allowedCancel.json.status, 'change_pending')
+
+  const applied = await adminBrowser.call(decideChangeHandler, { method: 'POST', body: { requestId: freeReq.json.request.id, decision: 'approved' } })
+  assert.equal(applied.json.request.status, 'cancelled')
+})
+
+await check('sick change: authorization is enforced server-side - one employee cannot change another\'s request, and PTO requests have no change workflow at all', async () => {
+  const { browser: carolBrowser, employeeId: carolId } = await setupFreshEmployee('grace', 'Grace G')
+  const { browser: henryBrowser } = await setupFreshEmployee('henry', 'Henry H')
+
+  const carolsRequest = await carolBrowser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-15', endDate: '2027-02-15', hoursPerDay: 8 } })
+  const crossAttempt = await henryBrowser.call(changeRequestHandler, { method: 'POST', body: { requestId: carolsRequest.json.request.id, isCancellation: true } })
+  assert.equal(crossAttempt.statusCode, 404, 'Henry must never be able to act on Grace\'s request just by supplying its id')
+
+  const ptoRequest = await carolBrowser.call(createRequestHandler, { method: 'POST', body: { type: 'pto', startDate: '2027-02-16', endDate: '2027-02-16', hoursPerDay: 8 } })
+  await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId: ptoRequest.json.request.id, decision: 'approved' } })
+  const ptoChangeAttempt = await carolBrowser.call(changeRequestHandler, { method: 'POST', body: { requestId: ptoRequest.json.request.id, isCancellation: true } })
+  assert.equal(ptoChangeAttempt.statusCode, 400)
+  assert.equal(ptoChangeAttempt.json.error, 'pto_has_no_change_workflow')
 })
 
 if (failures > 0) {

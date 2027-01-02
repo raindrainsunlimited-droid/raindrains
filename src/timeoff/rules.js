@@ -131,25 +131,101 @@ export function validateRequest({ type, startDate, endDate, hoursPerDay, submitt
   return { valid: true, errors, warnings, totalHours }
 }
 
-// Splits the Mon-Fri workdays in [startIso, endIso] by whether each falls
-// strictly after `cutoffIso` or on/before it. Used by computeAvailableBalance
-// to figure out how much of an approved request's hours QuickBooks-style
-// accounting would or wouldn't have already reflected as of that cutoff.
-function splitWorkdaysByCutoff(startIso, endIso, cutoffIso) {
-  let after = 0
-  let onOrBefore = 0
+// Lists every Mon-Fri workday in [startIso, endIso] as yyyy-mm-dd strings.
+export function workdayIsoList(startIso, endIso) {
+  const out = []
   let cursor = parseIsoDate(startIso)
   const end = parseIsoDate(endIso)
   while (cursor.getTime() <= end.getTime()) {
     const dow = cursor.getUTCDay() // 0 = Sunday, 6 = Saturday
-    if (dow !== 0 && dow !== 6) {
-      const iso = cursor.toISOString().slice(0, 10)
-      if (iso > cutoffIso) after++
-      else onOrBefore++
-    }
+    if (dow !== 0 && dow !== 6) out.push(cursor.toISOString().slice(0, 10))
     cursor = new Date(cursor.getTime() + 86400000)
   }
-  return { after, onOrBefore }
+  return out
+}
+
+// End-date auto-fill for the request form (pure, shared by the real app JS
+// and the demo JS so both behave identically). When the employee picks a
+// new start date: if no end date was set yet, or the previously-set end
+// date is now before the new start date, default the end date to match the
+// new start. Otherwise leave whatever later end date they'd already chosen
+// alone - the end date can never end up before the start date, but we
+// don't want to clobber a deliberately-chosen multi-day range just because
+// they nudged the start date earlier within it.
+export function autofillEndDate(newStartDate, previousEndDate) {
+  if (!previousEndDate || previousEndDate < newStartDate) return newStartDate
+  return previousEndDate
+}
+
+// Per-day hours for a single APPROVED request, honoring the fact that a
+// request whose approved range was later amended (see the sick-leave
+// change/cancel workflow) can have two different "decided after cutoff"
+// answers for different days within the same request: days that were
+// already part of the ORIGINAL approved range use the original decision
+// time (decidedAt); days that only exist because a later change was
+// approved use that change's own decision time (changeDecidedAt), since the
+// balance stored as of the cutoff couldn't possibly have reflected a
+// decision made after it. A request that has never been amended has no
+// originalStartDate/originalEndDate/changeDecidedAt, and this reduces to
+// exactly the same day-by-day result as the simpler bulk calculation it
+// replaces.
+function approvedRequestHours(r, balancesAsOf) {
+  if (!balancesAsOf || !r.decidedAt) return r.totalHours
+  const origStart = r.originalStartDate || r.startDate
+  const origEnd = r.originalEndDate || r.endDate
+  const origDays = new Set(workdayIsoList(origStart, origEnd))
+  let hours = 0
+  for (const iso of workdayIsoList(r.startDate, r.endDate)) {
+    if (iso > balancesAsOf) {
+      hours += r.hoursPerDay
+      continue
+    }
+    const decidedAt = origDays.has(iso) ? r.decidedAt : r.changeDecidedAt || r.decidedAt
+    if (decidedAt && toEasternDate(decidedAt) > balancesAsOf) hours += r.hoursPerDay
+  }
+  return hours
+}
+
+// Workdays in [startIso, endIso] that fall on or before balancesAsOf - i.e.
+// days a stored balance figure would already have to account for. Used to
+// decide whether a proposed self-service change to a sick request is
+// allowed at all (see validateSickChange below).
+function lockedWorkdays(startIso, endIso, balancesAsOf) {
+  if (!balancesAsOf) return []
+  return workdayIsoList(startIso, endIso).filter((iso) => iso <= balancesAsOf)
+}
+
+/**
+ * Whether an employee may self-service a proposed change (including a
+ * cancellation, which is just the case where the request would end up with
+ * zero days) to their own sick request, given its ORIGINAL approved range.
+ * Days on or before balancesAsOf are assumed already baked into the stored
+ * balance Bryson entered after payroll, so an employee can never remove or
+ * cancel one of those specific days themselves - extending a request with
+ * new days, even while locked days exist, is always fine.
+ */
+export function validateSickChange({ originalStartDate, originalEndDate, proposedStartDate, proposedEndDate, isCancellation, balancesAsOf }) {
+  const locked = lockedWorkdays(originalStartDate, originalEndDate, balancesAsOf)
+  if (locked.length === 0) return { allowed: true }
+  if (isCancellation) {
+    return { allowed: false, reason: 'This request includes day(s) already reflected in your stored balance. Contact Bryson directly to cancel it.' }
+  }
+  const proposedDays = new Set(workdayIsoList(proposedStartDate, proposedEndDate))
+  const removedLocked = locked.filter((iso) => !proposedDays.has(iso))
+  if (removedLocked.length > 0) {
+    return { allowed: false, reason: 'This change would remove day(s) already reflected in your stored balance. Contact Bryson directly to change those days instead.' }
+  }
+  return { allowed: true }
+}
+
+// Other non-denied requests for the same employee whose date range overlaps
+// the given one, so the same calendar day can never end up charged against
+// a balance twice. excludeRequestId lets a request be checked against its
+// siblings without flagging itself.
+export function overlappingRequests(range, otherRequests, excludeRequestId) {
+  return (otherRequests || []).filter(
+    (r) => r.status !== 'denied' && (!excludeRequestId || r.id !== excludeRequestId) && range.startDate <= r.endDate && r.startDate <= range.endDate
+  )
 }
 
 /**
@@ -175,6 +251,18 @@ function splitWorkdaysByCutoff(startIso, endIso, cutoffIso) {
  * - If `balancesAsOf` is missing, or a given request has no `decidedAt`
  *   (e.g. legacy data), fall back to counting that request's full hours -
  *   the simpler pre-existing behavior, applied conservatively.
+ * - An approved request can carry a `pendingChange` (the sick-leave
+ *   change/cancel workflow): a proposed edit or cancellation awaiting
+ *   Bryson's decision, while the original approval stays fully in effect in
+ *   the meantime. While it's pending, the larger of (the request's current
+ *   approved hours, the proposed change's hours) is counted, so an employee
+ *   can never end up double-booked in either direction before Bryson
+ *   decides. The proposed hours are counted the same way a brand new
+ *   pending request would be (in full) - there's no way to know yet whether
+ *   or when it will be decided, so counting it in full is the conservative,
+ *   can't-double-book assumption. A pending cancellation proposes zero
+ *   hours, so the current approved hours simply remain counted until
+ *   decided either way.
  */
 export function computeAvailableBalance({ storedBalanceHours, otherRequests, type, excludeRequestId, balancesAsOf }) {
   const committed = (otherRequests || [])
@@ -183,12 +271,12 @@ export function computeAvailableBalance({ storedBalanceHours, otherRequests, typ
     .reduce((sum, r) => {
       if (r.status === 'pending') return sum + r.totalHours
       if (r.status !== 'approved') return sum // denied (or anything else) never counts
-      if (!balancesAsOf || !r.decidedAt) return sum + r.totalHours // no cutoff info - old simple behavior
 
-      const { after, onOrBefore } = splitWorkdaysByCutoff(r.startDate, r.endDate, balancesAsOf)
-      const decidedAfterCutoff = toEasternDate(r.decidedAt) > balancesAsOf
-      const hours = after * r.hoursPerDay + (decidedAfterCutoff ? onOrBefore * r.hoursPerDay : 0)
-      return sum + hours
+      const currentHours = approvedRequestHours(r, balancesAsOf)
+      if (!r.pendingChange) return sum + currentHours
+
+      const proposedHours = r.pendingChange.isCancellation ? 0 : r.pendingChange.totalHours
+      return sum + Math.max(currentHours, proposedHours)
     }, 0)
   return storedBalanceHours - committed
 }
@@ -215,6 +303,34 @@ export function recomputeRequestWarnings({ request, employee, otherRequestsForEm
     hoursPerDay: request.hoursPerDay,
     submittedOn: request.createdAt ? toEasternDate(request.createdAt) : request.startDate,
     hireDate: employee.hireDate,
+    availableBalanceHours,
+  })
+  return result.warnings
+}
+
+/**
+ * Recomputes the warning list for a PENDING CHANGE on an already-approved
+ * sick request - the same idea as recomputeRequestWarnings above, but
+ * evaluated against the proposed new dates/hours rather than the request's
+ * current ones, with the request's own current hold excluded entirely from
+ * the available-balance math (its current commitment has no bearing on
+ * whether the NEW proposed hours would fit).
+ */
+export function recomputeChangeWarnings({ request, employee, otherRequestsForEmployee }) {
+  if (!request.pendingChange || request.pendingChange.isCancellation) return []
+  const others = (otherRequestsForEmployee || []).filter((r) => r.id !== request.id)
+  const availableBalanceHours = computeAvailableBalance({
+    storedBalanceHours: employee.sickBalanceHours,
+    otherRequests: others,
+    type: 'sick',
+    balancesAsOf: employee.balancesAsOf,
+  })
+  const result = validateRequest({
+    type: 'sick',
+    startDate: request.pendingChange.startDate,
+    endDate: request.pendingChange.endDate,
+    hoursPerDay: request.pendingChange.hoursPerDay,
+    submittedOn: request.pendingChange.proposedAt ? toEasternDate(request.pendingChange.proposedAt) : todayInEastern(),
     availableBalanceHours,
   })
   return result.warnings

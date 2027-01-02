@@ -33,13 +33,44 @@ CREATE TABLE IF NOT EXISTS requests (
   end_date date NOT NULL,
   hours_per_day numeric(4, 2) NOT NULL,
   total_hours numeric(6, 2) NOT NULL,
-  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'denied')),
+  -- 'cancelled' is only reached via the sick-leave change workflow: Bryson
+  -- approving a cancellation of an already-approved request. A request is
+  -- never created directly into this status.
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'denied', 'cancelled')),
   created_at timestamptz NOT NULL DEFAULT now(),
   decided_at timestamptz,
-  decided_by uuid REFERENCES employees(id)
+  decided_by uuid REFERENCES employees(id),
+  -- Sick-leave change/cancel workflow (PTO never uses these). original_*
+  -- snapshots the range as it stood at the moment of the FIRST approval,
+  -- and is never touched again afterward; start_date/end_date always hold
+  -- the CURRENT (possibly amended) range. change_decided_at records when
+  -- the most recently approved change took effect. Both are needed so
+  -- computeAvailableBalance can tell, day by day, which decision time
+  -- governs a given day of an amended request (see rules.js).
+  original_start_date date,
+  original_end_date date,
+  change_decided_at timestamptz,
+  -- A proposed edit or cancellation awaiting Bryson's decision, while the
+  -- original approval above stays fully in effect. Null when there's no
+  -- change pending. Shape: {startDate, endDate, hoursPerDay, totalHours,
+  -- isCancellation, proposedAt}.
+  pending_change jsonb
 );
 
 CREATE INDEX IF NOT EXISTS requests_employee_id_idx ON requests(employee_id);
+
+-- Audit trail: every direct update, proposed change, and Bryson decision
+-- on a change, across every request.
+CREATE TABLE IF NOT EXISTS request_history (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  request_id uuid NOT NULL REFERENCES requests(id),
+  actor_id uuid NOT NULL REFERENCES employees(id),
+  action text NOT NULL CHECK (action IN ('created', 'updated_pending', 'change_proposed', 'change_applied', 'change_denied')),
+  details jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS request_history_request_id_idx ON request_history(request_id);
 
 CREATE TABLE IF NOT EXISTS login_attempts (
   id bigserial PRIMARY KEY,

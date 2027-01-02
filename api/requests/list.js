@@ -1,7 +1,7 @@
 import { getStorage } from '../_lib/storage.js'
 import { requireActiveSession } from '../_lib/auth.js'
 import { withErrorHandling, sendJson } from '../_lib/http.js'
-import { filterRequestsForEmployee, recomputeRequestWarnings } from '../../src/timeoff/rules.js'
+import { filterRequestsForEmployee, recomputeRequestWarnings, recomputeChangeWarnings } from '../../src/timeoff/rules.js'
 
 export default withErrorHandling(async (req, res) => {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'method_not_allowed' })
@@ -16,11 +16,16 @@ export default withErrorHandling(async (req, res) => {
     // employee saw at submission time — they aren't persisted anywhere, so
     // recompute them here for every still-pending request and attach them.
     const withWarnings = all.map((r) => {
-      if (r.status !== 'pending') return r
       const forEmployee = byEmployee.get(r.employeeId)
       if (!forEmployee) return r
       const otherRequestsForEmployee = all.filter((x) => x.employeeId === r.employeeId)
-      return { ...r, warnings: recomputeRequestWarnings({ request: r, employee: forEmployee, otherRequestsForEmployee }) }
+      if (r.status === 'pending') {
+        return { ...r, warnings: recomputeRequestWarnings({ request: r, employee: forEmployee, otherRequestsForEmployee }) }
+      }
+      if (r.status === 'approved' && r.pendingChange) {
+        return { ...r, changeWarnings: recomputeChangeWarnings({ request: r, employee: forEmployee, otherRequestsForEmployee }) }
+      }
+      return r
     })
     return sendJson(res, 200, { ok: true, requests: withWarnings })
   }

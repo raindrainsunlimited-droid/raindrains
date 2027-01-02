@@ -67,6 +67,9 @@ function normalizeEmployeeRow(row) {
 
 function normalizeRequestRow(row) {
   if (!row) return row
+  const pendingChange = row.pending_change
+    ? { ...row.pending_change, totalHours: toNumber(row.pending_change.totalHours) }
+    : null
   return {
     id: row.id,
     employeeId: row.employee_id,
@@ -79,6 +82,10 @@ function normalizeRequestRow(row) {
     createdAt: toIsoTimestampString(row.created_at),
     decidedAt: toIsoTimestampString(row.decided_at),
     decidedBy: row.decided_by,
+    originalStartDate: toIsoDateString(row.original_start_date),
+    originalEndDate: toIsoDateString(row.original_end_date),
+    changeDecidedAt: toIsoTimestampString(row.change_decided_at),
+    pendingChange,
   }
 }
 
@@ -156,12 +163,98 @@ class PostgresStorage {
     return rows.map(normalizeRequestRow)
   }
 
+  async getRequestById(id) {
+    const { rows } = await this.pool.query('SELECT * FROM requests WHERE id = $1', [id])
+    return normalizeRequestRow(rows[0])
+  }
+
   async decideRequest(id, { status, decidedBy }) {
     const { rows } = await this.pool.query(
       "UPDATE requests SET status = $2, decided_at = now(), decided_by = $3 WHERE id = $1 AND status = 'pending' RETURNING *",
       [id, status, decidedBy]
     )
     return normalizeRequestRow(rows[0]) || null
+  }
+
+  // Direct in-place edit of a still-pending request, by its own owner. No
+  // approval gate applies here - it hasn't been decided on at all yet, so
+  // there's nothing for a change to wait on.
+  async updatePendingRequest(id, employeeId, { startDate, endDate, hoursPerDay, totalHours }) {
+    const { rows } = await this.pool.query(
+      `UPDATE requests SET start_date = $3, end_date = $4, hours_per_day = $5, total_hours = $6
+       WHERE id = $1 AND employee_id = $2 AND status = 'pending' RETURNING *`,
+      [id, employeeId, startDate, endDate, hoursPerDay, totalHours]
+    )
+    return normalizeRequestRow(rows[0]) || null
+  }
+
+  // Proposes a change (or a cancellation, which is stored the same way with
+  // isCancellation: true) on an already-APPROVED request, by its own owner.
+  // Refuses if a change is already pending - only one at a time.
+  async proposeChangeOnApproved(id, employeeId, change) {
+    const { rows } = await this.pool.query(
+      `UPDATE requests SET pending_change = $3::jsonb
+       WHERE id = $1 AND employee_id = $2 AND status = 'approved' AND pending_change IS NULL RETURNING *`,
+      [id, employeeId, JSON.stringify(change)]
+    )
+    return normalizeRequestRow(rows[0]) || null
+  }
+
+  // Bryson's decision on a request's pending change.
+  // - 'denied': discards the proposal; the original request is left
+  //   completely untouched (still fully approved, as it always was).
+  // - 'approved' + isCancellation: the request moves to 'cancelled'.
+  // - 'approved', otherwise: applies the proposed dates/hours. The range
+  //   as it stood at the FIRST-ever approval is snapshotted into
+  //   original_start_date/original_end_date the first time this ever runs
+  //   for a given request (COALESCE - never re-snapshotted on a second
+  //   amendment), and change_decided_at records when THIS decision
+  //   happened, so rules.js's approvedRequestHours can tell which decision
+  //   time governs which day of the now-amended range.
+  async decideChange(id, decision, decidedBy) {
+    const { rows: existingRows } = await this.pool.query(
+      "SELECT * FROM requests WHERE id = $1 AND status = 'approved' AND pending_change IS NOT NULL",
+      [id]
+    )
+    const existing = normalizeRequestRow(existingRows[0])
+    if (!existing) return null
+
+    if (decision === 'denied') {
+      const { rows } = await this.pool.query('UPDATE requests SET pending_change = NULL WHERE id = $1 RETURNING *', [id])
+      return { updated: normalizeRequestRow(rows[0]), previous: existing }
+    }
+
+    const change = existing.pendingChange
+    if (change.isCancellation) {
+      const { rows } = await this.pool.query(
+        "UPDATE requests SET status = 'cancelled', pending_change = NULL, change_decided_at = now() WHERE id = $1 RETURNING *",
+        [id]
+      )
+      return { updated: normalizeRequestRow(rows[0]), previous: existing }
+    }
+
+    const { rows } = await this.pool.query(
+      `UPDATE requests SET
+         original_start_date = COALESCE(original_start_date, start_date),
+         original_end_date = COALESCE(original_end_date, end_date),
+         start_date = $2, end_date = $3, hours_per_day = $4, total_hours = $5,
+         change_decided_at = now(), pending_change = NULL
+       WHERE id = $1 RETURNING *`,
+      [id, change.startDate, change.endDate, change.hoursPerDay, change.totalHours]
+    )
+    return { updated: normalizeRequestRow(rows[0]), previous: existing }
+  }
+
+  async recordHistory({ requestId, actorId, action, details }) {
+    await this.pool.query(
+      'INSERT INTO request_history (request_id, actor_id, action, details) VALUES ($1, $2, $3, $4::jsonb)',
+      [requestId, actorId, action, JSON.stringify(details)]
+    )
+  }
+
+  async listHistoryForRequest(requestId) {
+    const { rows } = await this.pool.query('SELECT * FROM request_history WHERE request_id = $1 ORDER BY created_at ASC', [requestId])
+    return rows.map((r) => ({ id: r.id, requestId: r.request_id, actorId: r.actor_id, action: r.action, details: r.details, createdAt: toIsoTimestampString(r.created_at) }))
   }
 
   async recordLoginAttempt({ username, succeeded, ip }) {
