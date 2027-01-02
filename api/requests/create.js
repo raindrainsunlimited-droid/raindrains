@@ -1,7 +1,7 @@
 import { getStorage } from '../_lib/storage.js'
 import { requireActiveSession } from '../_lib/auth.js'
 import { withErrorHandling, sendJson } from '../_lib/http.js'
-import { validateRequest, computeAvailableBalance, todayInEastern } from '../../src/timeoff/rules.js'
+import { validateRequest, computeAvailableBalance, overlapWarning, todayInEastern } from '../../src/timeoff/rules.js'
 
 export default withErrorHandling(async (req, res) => {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'method_not_allowed' })
@@ -34,6 +34,9 @@ export default withErrorHandling(async (req, res) => {
   })
 
   if (!result.valid) return sendJson(res, 400, { error: 'invalid_request', errors: result.errors })
+
+  const overlap = overlapWarning({ startDate, endDate }, existing)
+  if (overlap) result.warnings.push(overlap)
 
   const created = await storage.createRequest({
     employeeId: employee.id,

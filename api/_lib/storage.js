@@ -19,6 +19,7 @@
 // once, rather than in every call site.
 
 import { isStorageConfigured, NotConfiguredError } from './config.js'
+import { buildApprovedDays, applyApprovedDaysChange } from '../../src/timeoff/rules.js'
 
 let pgTypesPatched = false
 
@@ -65,6 +66,15 @@ function normalizeEmployeeRow(row) {
   }
 }
 
+// approved_days entries store their date/approvedAt as plain strings in the
+// jsonb column already (they were written as strings by this same code),
+// so no Date-object normalization is needed here the way it is for the
+// request's own columns - just the numeric hoursPerDay.
+function normalizeApprovedDays(value) {
+  if (!value) return value
+  return value.map((d) => ({ ...d, hoursPerDay: toNumber(d.hoursPerDay) }))
+}
+
 function normalizeRequestRow(row) {
   if (!row) return row
   const pendingChange = row.pending_change
@@ -82,9 +92,7 @@ function normalizeRequestRow(row) {
     createdAt: toIsoTimestampString(row.created_at),
     decidedAt: toIsoTimestampString(row.decided_at),
     decidedBy: row.decided_by,
-    originalStartDate: toIsoDateString(row.original_start_date),
-    originalEndDate: toIsoDateString(row.original_end_date),
-    changeDecidedAt: toIsoTimestampString(row.change_decided_at),
+    approvedDays: normalizeApprovedDays(row.approved_days),
     pendingChange,
   }
 }
@@ -168,12 +176,25 @@ class PostgresStorage {
     return normalizeRequestRow(rows[0])
   }
 
+  // On approval, seeds approved_days with one entry per workday, each
+  // stamped with this SAME decision timestamp (decidedAt, reused exactly
+  // for every entry's approvedAt rather than re-reading it back from the
+  // row) - this is the per-day record every later balance calculation and
+  // sick-leave change reads from (see rules.js). A denial needs no such
+  // record - nothing is ever "approved" for it to track.
   async decideRequest(id, { status, decidedBy }) {
+    const decidedAt = new Date()
     const { rows } = await this.pool.query(
-      "UPDATE requests SET status = $2, decided_at = now(), decided_by = $3 WHERE id = $1 AND status = 'pending' RETURNING *",
-      [id, status, decidedBy]
+      "UPDATE requests SET status = $2, decided_at = $4, decided_by = $3 WHERE id = $1 AND status = 'pending' RETURNING *",
+      [id, status, decidedBy, decidedAt]
     )
-    return normalizeRequestRow(rows[0]) || null
+    const updated = rows[0]
+    if (!updated) return null
+    if (status !== 'approved') return normalizeRequestRow(updated)
+
+    const approvedDays = buildApprovedDays(toIsoDateString(updated.start_date), toIsoDateString(updated.end_date), toNumber(updated.hours_per_day), decidedAt.toISOString())
+    const { rows: withDays } = await this.pool.query('UPDATE requests SET approved_days = $2::jsonb WHERE id = $1 RETURNING *', [id, JSON.stringify(approvedDays)])
+    return normalizeRequestRow(withDays[0])
   }
 
   // Direct in-place edit of a still-pending request, by its own owner. No
@@ -184,6 +205,20 @@ class PostgresStorage {
       `UPDATE requests SET start_date = $3, end_date = $4, hours_per_day = $5, total_hours = $6
        WHERE id = $1 AND employee_id = $2 AND status = 'pending' RETURNING *`,
       [id, employeeId, startDate, endDate, hoursPerDay, totalHours]
+    )
+    return normalizeRequestRow(rows[0]) || null
+  }
+
+  // Withdraws a still-pending request, by its own owner. Guards on status =
+  // 'pending' the same way decideRequest does, so a race with Bryson
+  // approving/denying the SAME request at the same moment is resolved by
+  // whichever UPDATE's WHERE clause actually matches a row first - the
+  // loser gets back null (see api/requests/change.js, which turns a null
+  // here into a 409 rather than claiming success either way).
+  async withdrawPendingRequest(id, employeeId) {
+    const { rows } = await this.pool.query(
+      "UPDATE requests SET status = 'cancelled', decided_at = now(), decided_by = $2 WHERE id = $1 AND employee_id = $2 AND status = 'pending' RETURNING *",
+      [id, employeeId]
     )
     return normalizeRequestRow(rows[0]) || null
   }
@@ -200,17 +235,21 @@ class PostgresStorage {
     return normalizeRequestRow(rows[0]) || null
   }
 
-  // Bryson's decision on a request's pending change.
+  // Bryson's decision on a request's pending change. Returns
+  // { updated, previous } on success, or null if there's no such request
+  // with a change actually still pending (including the case where it was
+  // already decided a moment ago - see api/requests/decide-change.js,
+  // which is expected to re-validate the proposal against the employee's
+  // CURRENT balancesAsOf before calling this, since that can have changed
+  // since the employee proposed it).
   // - 'denied': discards the proposal; the original request is left
   //   completely untouched (still fully approved, as it always was).
   // - 'approved' + isCancellation: the request moves to 'cancelled'.
-  // - 'approved', otherwise: applies the proposed dates/hours. The range
-  //   as it stood at the FIRST-ever approval is snapshotted into
-  //   original_start_date/original_end_date the first time this ever runs
-  //   for a given request (COALESCE - never re-snapshotted on a second
-  //   amendment), and change_decided_at records when THIS decision
-  //   happened, so rules.js's approvedRequestHours can tell which decision
-  //   time governs which day of the now-amended range.
+  // - 'approved', otherwise: applies the proposed dates/hours, and merges
+  //   the new day range into approved_days via applyApprovedDaysChange -
+  //   days unaffected by this change keep their own original approvedAt
+  //   untouched, so a later SECOND amendment can never lose track of which
+  //   days an EARLIER amendment already locked in (see rules.js).
   async decideChange(id, decision, decidedBy) {
     const { rows: existingRows } = await this.pool.query(
       "SELECT * FROM requests WHERE id = $1 AND status = 'approved' AND pending_change IS NOT NULL",
@@ -225,22 +264,22 @@ class PostgresStorage {
     }
 
     const change = existing.pendingChange
+    const decidedAt = new Date()
     if (change.isCancellation) {
       const { rows } = await this.pool.query(
-        "UPDATE requests SET status = 'cancelled', pending_change = NULL, change_decided_at = now() WHERE id = $1 RETURNING *",
+        "UPDATE requests SET status = 'cancelled', pending_change = NULL, decided_at = now() WHERE id = $1 RETURNING *",
         [id]
       )
       return { updated: normalizeRequestRow(rows[0]), previous: existing }
     }
 
+    const approvedDays = applyApprovedDaysChange(existing.approvedDays, change.startDate, change.endDate, change.hoursPerDay, decidedAt.toISOString())
     const { rows } = await this.pool.query(
       `UPDATE requests SET
-         original_start_date = COALESCE(original_start_date, start_date),
-         original_end_date = COALESCE(original_end_date, end_date),
          start_date = $2, end_date = $3, hours_per_day = $4, total_hours = $5,
-         change_decided_at = now(), pending_change = NULL
+         approved_days = $6::jsonb, pending_change = NULL
        WHERE id = $1 RETURNING *`,
-      [id, change.startDate, change.endDate, change.hoursPerDay, change.totalHours]
+      [id, change.startDate, change.endDate, change.hoursPerDay, change.totalHours, JSON.stringify(approvedDays)]
     )
     return { updated: normalizeRequestRow(rows[0]), previous: existing }
   }

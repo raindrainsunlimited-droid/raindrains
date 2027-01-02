@@ -3,7 +3,18 @@
 // Bryson can try the request/approve/deny flow before any real database
 // or email account is wired up. See rules.js import below for the exact
 // same validation logic the real server-backed app uses.
-import { validateRequest, computeAvailableBalance, todayInEastern, recomputeRequestWarnings, recomputeChangeWarnings, autofillEndDate, validateSickChange, overlappingRequests } from './timeoff/rules.js'
+import {
+  validateRequest,
+  computeAvailableBalance,
+  todayInEastern,
+  recomputeRequestWarnings,
+  recomputeChangeWarnings,
+  autofillEndDate,
+  validateSickChange,
+  overlapWarning,
+  buildApprovedDays,
+  applyApprovedDaysChange,
+} from './timeoff/rules.js'
 import { escapeHtml } from './timeoff-client.js'
 
 const STORAGE_KEY = 'tof_demo_state_v1'
@@ -239,6 +250,8 @@ function renderEmployeeView(employee, { pendingWarnings } = {}) {
       errorEl.textContent = result.errors.join(' ')
       return
     }
+    const overlap = overlapWarning({ startDate, endDate }, currentReqs)
+    if (overlap) result.warnings.push(overlap)
     state.requests.push({
       id: `demo-req-${Date.now()}`,
       employeeId: employee.id,
@@ -370,11 +383,11 @@ function applySickChange(employee, req, change) {
     if (req.status === 'pending') {
       req.status = 'cancelled'
       saveState(state)
+      logEmail(`To: Bryson (admin)\nSubject: ${employee.displayName} withdrew a pending sick request\n\n${employee.displayName} withdrew their pending sick request for ${req.startDate} to ${req.endDate} before it was decided.`)
       return { ok: true, warnings: [] }
     }
     const check = validateSickChange({
-      originalStartDate: req.originalStartDate || req.startDate,
-      originalEndDate: req.originalEndDate || req.endDate,
+      currentApprovedDays: req.approvedDays,
       isCancellation: true,
       balancesAsOf: employee.balancesAsOf,
     })
@@ -389,8 +402,8 @@ function applySickChange(employee, req, change) {
   const result = validateRequest({ type: 'sick', startDate: change.startDate, endDate: change.endDate, hoursPerDay: change.hoursPerDay, submittedOn: today(), availableBalanceHours })
   if (!result.valid) return { ok: false, message: result.errors.join(' ') }
 
-  const overlaps = overlappingRequests({ startDate: change.startDate, endDate: change.endDate }, others)
-  if (overlaps.length) result.warnings.push(`This change overlaps another request (${overlaps[0].startDate} to ${overlaps[0].endDate}).`)
+  const overlap = overlapWarning({ startDate: change.startDate, endDate: change.endDate }, others)
+  if (overlap) result.warnings.push(overlap)
 
   if (req.status === 'pending') {
     req.startDate = change.startDate
@@ -402,10 +415,10 @@ function applySickChange(employee, req, change) {
   }
 
   const check = validateSickChange({
-    originalStartDate: req.originalStartDate || req.startDate,
-    originalEndDate: req.originalEndDate || req.endDate,
+    currentApprovedDays: req.approvedDays,
     proposedStartDate: change.startDate,
     proposedEndDate: change.endDate,
+    proposedHoursPerDay: change.hoursPerDay,
     balancesAsOf: employee.balancesAsOf,
   })
   if (!check.allowed) return { ok: false, message: check.reason }
@@ -416,7 +429,12 @@ function applySickChange(employee, req, change) {
   return { ok: true, warnings: result.warnings }
 }
 
-// Mirrors /api/requests/decide-change.js against the in-memory demo state.
+// Mirrors /api/requests/decide-change.js against the in-memory demo state,
+// including re-validating a pending change against the employee's CURRENT
+// balancesAsOf before applying it - Bryson may have updated balances
+// (moving the payroll cutoff forward) after the employee proposed this
+// change but before this decision, which can lock a day the proposal would
+// remove or re-value.
 function decideChange(requestId, decision) {
   const req = state.requests.find((r) => r.id === requestId)
   if (!req || !req.pendingChange) return
@@ -431,23 +449,35 @@ function decideChange(requestId, decision) {
     return
   }
 
+  const check = validateSickChange({
+    currentApprovedDays: req.approvedDays,
+    proposedStartDate: change.isCancellation ? undefined : change.startDate,
+    proposedEndDate: change.isCancellation ? undefined : change.endDate,
+    proposedHoursPerDay: change.isCancellation ? undefined : change.hoursPerDay,
+    isCancellation: change.isCancellation,
+    balancesAsOf: employee.balancesAsOf,
+  })
+  if (!check.allowed) {
+    alert(`Balances have been updated since this change was proposed, and it can no longer be applied: ${check.reason} Deny it and ask the employee to submit a new change if it still applies.`)
+    return
+  }
+
+  const decidedAt = new Date().toISOString()
   if (change.isCancellation) {
     req.status = 'cancelled'
     req.pendingChange = null
-    req.changeDecidedAt = new Date().toISOString()
+    req.decidedAt = decidedAt
     saveState(state)
     logEmail(`To: ${employee.displayName}\nSubject: Your sick request was cancelled\n\nYour sick request for ${req.startDate} to ${req.endDate} was cancelled, as you requested.`)
     renderAdminView()
     return
   }
 
-  req.originalStartDate = req.originalStartDate || req.startDate
-  req.originalEndDate = req.originalEndDate || req.endDate
+  req.approvedDays = applyApprovedDaysChange(req.approvedDays, change.startDate, change.endDate, change.hoursPerDay, decidedAt)
   req.startDate = change.startDate
   req.endDate = change.endDate
   req.hoursPerDay = change.hoursPerDay
   req.totalHours = change.totalHours
-  req.changeDecidedAt = new Date().toISOString()
   req.pendingChange = null
   saveState(state)
   logEmail(`To: ${employee.displayName}\nSubject: Your sick leave change was approved\n\nYour sick request is now ${req.startDate} to ${req.endDate}.`)
@@ -457,8 +487,10 @@ function decideChange(requestId, decision) {
 function decide(requestId, status) {
   const req = state.requests.find((r) => r.id === requestId)
   if (!req) return
+  const decidedAt = new Date().toISOString()
   req.status = status
-  req.decidedAt = new Date().toISOString()
+  req.decidedAt = decidedAt
+  if (status === 'approved') req.approvedDays = buildApprovedDays(req.startDate, req.endDate, req.hoursPerDay, decidedAt)
   saveState(state)
   const employee = state.employees.find((e) => e.id === req.employeeId)
   logEmail(`To: ${employee.displayName}\nSubject: Your ${req.type.toUpperCase()} request was ${status}\n\nYour ${req.type.toUpperCase()} request for ${req.startDate} to ${req.endDate} was ${status}.`)

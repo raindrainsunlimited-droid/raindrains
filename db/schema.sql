@@ -40,16 +40,18 @@ CREATE TABLE IF NOT EXISTS requests (
   created_at timestamptz NOT NULL DEFAULT now(),
   decided_at timestamptz,
   decided_by uuid REFERENCES employees(id),
-  -- Sick-leave change/cancel workflow (PTO never uses these). original_*
-  -- snapshots the range as it stood at the moment of the FIRST approval,
-  -- and is never touched again afterward; start_date/end_date always hold
-  -- the CURRENT (possibly amended) range. change_decided_at records when
-  -- the most recently approved change took effect. Both are needed so
-  -- computeAvailableBalance can tell, day by day, which decision time
-  -- governs a given day of an amended request (see rules.js).
-  original_start_date date,
-  original_end_date date,
-  change_decided_at timestamptz,
+  -- Per-day approval record, populated once the request is first approved
+  -- and updated (never wholesale overwritten) by every later approved
+  -- sick-leave change. One entry per Mon-Fri workday in the CURRENT
+  -- approved range: {date, hoursPerDay, approvedAt}. Each day keeps its
+  -- OWN approval timestamp, which is what lets rules.js's
+  -- computeAvailableBalance/validateSickChange tell, day by day, whether
+  -- that specific day is already reflected in a stored balance - even
+  -- after the same request has been amended more than once. Null until
+  -- first approved; PTO requests (which are never amended) still get one,
+  -- for a single, consistent day-level balance calculation across both
+  -- leave types.
+  approved_days jsonb,
   -- A proposed edit or cancellation awaiting Bryson's decision, while the
   -- original approval above stays fully in effect. Null when there's no
   -- change pending. Shape: {startDate, endDate, hoursPerDay, totalHours,
@@ -65,7 +67,7 @@ CREATE TABLE IF NOT EXISTS request_history (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   request_id uuid NOT NULL REFERENCES requests(id),
   actor_id uuid NOT NULL REFERENCES employees(id),
-  action text NOT NULL CHECK (action IN ('created', 'updated_pending', 'change_proposed', 'change_applied', 'change_denied')),
+  action text NOT NULL CHECK (action IN ('created', 'updated_pending', 'withdrawn', 'change_proposed', 'change_applied', 'change_denied')),
   details jsonb NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );

@@ -13,7 +13,10 @@ import {
   autofillEndDate,
   validateSickChange,
   overlappingRequests,
+  overlapWarning,
   recomputeChangeWarnings,
+  buildApprovedDays,
+  applyApprovedDaysChange,
 } from '../src/timeoff/rules.js'
 
 let pass = 0
@@ -213,7 +216,10 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
 
   // Scenario 1: 40h stored, Feb 8-12 PTO (40h, all 5 workdays) approved
   // Jan 5, balances saved as of Jan 6 -> must return 0, not 40.
-  const scenario1 = { id: 's1', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40, decidedAt: '2027-01-05T12:00:00.000Z' }
+  const scenario1 = {
+    id: 's1', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40,
+    approvedDays: buildApprovedDays('2027-02-08', '2027-02-12', 8, '2027-01-05T12:00:00.000Z'),
+  }
   check(
     'Scenario 1: leave entirely after the cutoff is fully subtracted even though it was decided before the cutoff',
     computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [scenario1], type: 'pto', balancesAsOf: '2027-01-06' }) === 0
@@ -221,7 +227,10 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
 
   // Scenario 2: approving a future-dated pending request on the same day as
   // balancesAsOf must not un-reserve its hours.
-  const scenario2 = { id: 's2', type: 'pto', status: 'approved', startDate: '2027-06-01', endDate: '2027-06-02', hoursPerDay: 8, totalHours: 16, decidedAt: '2027-01-06T18:00:00.000Z' }
+  const scenario2 = {
+    id: 's2', type: 'pto', status: 'approved', startDate: '2027-06-01', endDate: '2027-06-02', hoursPerDay: 8, totalHours: 16,
+    approvedDays: buildApprovedDays('2027-06-01', '2027-06-02', 8, '2027-01-06T18:00:00.000Z'),
+  }
   check(
     'Scenario 2: approving a future-dated request on the cutoff day itself still counts it in full',
     computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [scenario2], type: 'pto', balancesAsOf: '2027-01-06' }) === 24
@@ -230,7 +239,10 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
   // Scenario 3: 8h taken Jan 4, approved Dec 15, balance updated to 32 as
   // of Jan 6 -> stays 32 (already baked in: decided before the cutoff AND
   // the leave day itself is on/before the cutoff).
-  const scenario3 = { id: 's3', type: 'pto', status: 'approved', startDate: '2027-01-04', endDate: '2027-01-04', hoursPerDay: 8, totalHours: 8, decidedAt: '2026-12-15T12:00:00.000Z' }
+  const scenario3 = {
+    id: 's3', type: 'pto', status: 'approved', startDate: '2027-01-04', endDate: '2027-01-04', hoursPerDay: 8, totalHours: 8,
+    approvedDays: buildApprovedDays('2027-01-04', '2027-01-04', 8, '2026-12-15T12:00:00.000Z'),
+  }
   check(
     'Scenario 3: a leave day on/before the cutoff, decided before the cutoff, is already reflected and must not be subtracted again',
     computeAvailableBalance({ storedBalanceHours: 32, otherRequests: [scenario3], type: 'pto', balancesAsOf: '2027-01-06' }) === 32
@@ -238,7 +250,10 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
 
   // Scenario 4: a 4-workday request (Jan 5-8) decided on/before the Jan 6
   // cutoff counts only the 2 days strictly after it (Jan 7-8).
-  const scenario4 = { id: 's4', type: 'pto', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-08', hoursPerDay: 8, totalHours: 32, decidedAt: '2027-01-05T09:00:00.000Z' }
+  const scenario4 = {
+    id: 's4', type: 'pto', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-08', hoursPerDay: 8, totalHours: 32,
+    approvedDays: buildApprovedDays('2027-01-05', '2027-01-08', 8, '2027-01-05T09:00:00.000Z'),
+  }
   check(
     'Scenario 4: a request straddling the cutoff only counts the workdays strictly after it, once decided on/before the cutoff',
     computeAvailableBalance({ storedBalanceHours: 100, otherRequests: [scenario4], type: 'pto', balancesAsOf: '2027-01-06' }) === 100 - 16
@@ -247,22 +262,31 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
   // Scenario 5: sick leave for Jan 5 (on/before the Jan 6 cutoff), but
   // approved Jan 7 (after the cutoff) -> still counts, since balancesAsOf
   // could not have reflected a decision made after it.
-  const scenario5 = { id: 's5', type: 'sick', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-05', hoursPerDay: 8, totalHours: 8, decidedAt: '2027-01-07T09:00:00.000Z' }
+  const scenario5 = {
+    id: 's5', type: 'sick', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-05', hoursPerDay: 8, totalHours: 8,
+    approvedDays: buildApprovedDays('2027-01-05', '2027-01-05', 8, '2027-01-07T09:00:00.000Z'),
+  }
   check(
     'Scenario 5: a leave day on/before the cutoff is still subtracted if it was decided AFTER the cutoff',
     computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [scenario5], type: 'sick', balancesAsOf: '2027-01-06' }) === 32
   )
 
-  const denied = { id: 'd1', type: 'pto', status: 'denied', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40, decidedAt: '2027-01-05T12:00:00.000Z' }
+  const denied = { id: 'd1', type: 'pto', status: 'denied', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40 }
   check(
-    'A denied request never counts, regardless of its dates or decidedAt',
+    'A denied request never counts, regardless of its dates',
     computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [denied], type: 'pto', balancesAsOf: '2027-01-06' }) === 40
   )
 
-  const noCutoffInfo = { id: 'p5', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-08', hoursPerDay: 8, totalHours: 8, decidedAt: '2020-01-01T00:00:00.000Z' }
+  const cancelled = { id: 'c1', type: 'pto', status: 'cancelled', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40 }
   check(
-    'With balancesAsOf omitted entirely (e.g. the demo, or legacy data), approved requests always count in full - the simpler pre-existing fallback',
-    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [noCutoffInfo], type: 'pto', balancesAsOf: null }) === 32
+    'A cancelled request never counts, regardless of its dates',
+    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [cancelled], type: 'pto', balancesAsOf: '2027-01-06' }) === 40
+  )
+
+  const noCutoffInfo = { id: 'p5', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-08', hoursPerDay: 8, totalHours: 8 }
+  check(
+    'Legacy data with no approvedDays at all always counts in full - the simpler pre-existing fallback',
+    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [noCutoffInfo], type: 'pto', balancesAsOf: '2027-01-06' }) === 32
   )
 }
 
@@ -286,13 +310,15 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
   check('workdayIsoList: excludes the weekend', !workdayIsoList('2027-02-01', '2027-02-08').includes('2027-02-06'))
 }
 
-// --- validateSickChange: the "can't remove/cancel a locked day" rule ---
+// --- validateSickChange: the "can't remove/re-value a locked day" rule ---
 {
-  // Original approved Feb 8-12 (Mon-Fri), balancesAsOf Feb 10 -> Feb 8,9,10 are locked.
-  const base = { originalStartDate: '2027-02-08', originalEndDate: '2027-02-12', balancesAsOf: '2027-02-10' }
+  // Approved Feb 8-12 (Mon-Fri) @ 8h, all decided well before the Feb 10
+  // cutoff -> Feb 8,9,10 are locked (date AND approval both on/before it).
+  const currentApprovedDays = buildApprovedDays('2027-02-08', '2027-02-12', 8, '2027-01-01T00:00:00.000Z')
+  const base = { currentApprovedDays, balancesAsOf: '2027-02-10', proposedHoursPerDay: 8 }
 
   check(
-    'validateSickChange: extending the end date (keeps all locked days) is allowed',
+    'validateSickChange: extending the end date (keeps all locked days unchanged) is allowed',
     validateSickChange({ ...base, proposedStartDate: '2027-02-08', proposedEndDate: '2027-02-15' }).allowed === true
   )
   check(
@@ -307,106 +333,133 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
     'validateSickChange: moving the start date later past a locked day is blocked',
     validateSickChange({ ...base, proposedStartDate: '2027-02-10', proposedEndDate: '2027-02-12' }).allowed === false
   )
+  check(
+    'validateSickChange: changing the hours-per-day on a locked day (bug #5) is blocked, even though every day is still present',
+    validateSickChange({ ...base, proposedStartDate: '2027-02-08', proposedEndDate: '2027-02-12', proposedHoursPerDay: 4 }).allowed === false
+  )
   check('validateSickChange: cancelling a request with any locked day is blocked', validateSickChange({ ...base, isCancellation: true }).allowed === false)
 
-  const noLocked = { originalStartDate: '2027-03-01', originalEndDate: '2027-03-05', balancesAsOf: '2027-02-10' }
+  // Bug #2: a day ADDED by an earlier approved change (not part of the
+  // ORIGINAL approval at all) must still be protected once it becomes
+  // locked - checking only the original range (as the single-field model
+  // did) would miss it entirely and wrongly allow removing it.
+  const originalTwoDays = buildApprovedDays('2027-02-08', '2027-02-09', 8, '2027-01-01T00:00:00.000Z') // original approval: just Feb 8-9
+  const afterEarlierExtension = applyApprovedDaysChange(originalTwoDays, '2027-02-08', '2027-02-10', 8, '2027-01-02T00:00:00.000Z') // change 1 (decided Jan 2): extends to add Feb 10
+  check(
+    'validateSickChange: a day added by an earlier change, now locked by a balance update, cannot be removed - even though it was never part of the original range',
+    validateSickChange({ currentApprovedDays: afterEarlierExtension, proposedStartDate: '2027-02-08', proposedEndDate: '2027-02-09', proposedHoursPerDay: 8, balancesAsOf: '2027-02-10' })
+      .allowed === false
+  )
+  check(
+    'validateSickChange: the same added day, while still unlocked, can be freely removed again',
+    validateSickChange({ currentApprovedDays: afterEarlierExtension, proposedStartDate: '2027-02-08', proposedEndDate: '2027-02-09', proposedHoursPerDay: 8, balancesAsOf: '2027-02-09' })
+      .allowed === true
+  )
+
+  const noLocked = { currentApprovedDays: buildApprovedDays('2027-03-01', '2027-03-05', 8, '2027-01-01T00:00:00.000Z'), balancesAsOf: '2027-02-10' }
   check('validateSickChange: cancelling a request with no locked days is allowed', validateSickChange({ ...noLocked, isCancellation: true }).allowed === true)
   check(
     'validateSickChange: no balancesAsOf at all means nothing is locked',
-    validateSickChange({ originalStartDate: '2027-02-08', originalEndDate: '2027-02-12', isCancellation: true, balancesAsOf: null }).allowed === true
+    validateSickChange({ currentApprovedDays, isCancellation: true, balancesAsOf: null }).allowed === true
   )
 }
 
-// --- overlappingRequests ---
+// --- overlappingRequests / overlapWarning ---
 {
   const existing = [
     { id: 'a', startDate: '2027-04-01', endDate: '2027-04-05', status: 'approved' },
     { id: 'b', startDate: '2027-05-01', endDate: '2027-05-03', status: 'denied' },
+    { id: 'c', startDate: '2027-06-01', endDate: '2027-06-03', status: 'cancelled' },
   ]
   check(
     'overlappingRequests: detects a range that overlaps an existing approved request',
     overlappingRequests({ startDate: '2027-04-03', endDate: '2027-04-10' }, existing).length === 1
   )
   check('overlappingRequests: a denied sibling never counts as an overlap', overlappingRequests({ startDate: '2027-05-01', endDate: '2027-05-03' }, existing).length === 0)
-  check('overlappingRequests: no overlap when ranges do not touch', overlappingRequests({ startDate: '2027-06-01', endDate: '2027-06-02' }, existing).length === 0)
+  check(
+    'overlappingRequests: a cancelled sibling never counts as an overlap (bug #4)',
+    overlappingRequests({ startDate: '2027-06-01', endDate: '2027-06-03' }, existing).length === 0
+  )
+  check('overlappingRequests: no overlap when ranges do not touch', overlappingRequests({ startDate: '2027-07-01', endDate: '2027-07-02' }, existing).length === 0)
   check(
     'overlappingRequests: excludeRequestId lets a request skip matching itself',
     overlappingRequests({ startDate: '2027-04-01', endDate: '2027-04-05' }, existing, 'a').length === 0
   )
+  check('overlapWarning: null when nothing overlaps', overlapWarning({ startDate: '2027-07-01', endDate: '2027-07-02' }, existing) === null)
+  check('overlapWarning: a message when something overlaps', typeof overlapWarning({ startDate: '2027-04-03', endDate: '2027-04-10' }, existing) === 'string')
 }
 
-// --- computeAvailableBalance: amended approved requests (the sick-leave change workflow) ---
+// --- computeAvailableBalance: two sequential approved changes (bug #3) ---
+// Approved Jan 5 only, decided well in the past. Change 1 (decided Jan 6)
+// extends to add Jan 6. Balances then saved through Jan 6 with 24h stored.
+// Change 2 (decided Jan 7) extends further to add Jan 7. The single
+// changeDecidedAt field this replaced could only remember ONE "decided
+// after cutoff" answer for the whole request, so a second amendment
+// silently overwrote the first one's day-level accounting (reporting 8h
+// available instead of the correct 16h) - the per-day approvedDays model
+// keeps each day's own approval time independent of every other amendment.
 {
-  // A sick request originally approved for Feb 8-9, decided Jan 1 (well
-  // before the Feb 10 cutoff) -> both original days are on/before the
-  // cutoff AND decided before it, so they're already baked into the stored
-  // balance and must not count again. The range was later extended through
-  // Feb 10 (also on/before the same Feb 10 cutoff) - whether THAT day counts
-  // depends only on when the change itself was decided.
-  const amended = {
-    id: 'amend-1',
-    type: 'sick',
-    status: 'approved',
-    startDate: '2027-02-08', // current (amended) range: Feb 8-10
-    endDate: '2027-02-10',
-    hoursPerDay: 8,
-    totalHours: 24,
-    decidedAt: '2027-01-01T12:00:00.000Z', // original decision, well before the cutoff
-    originalStartDate: '2027-02-08', // original range was just Feb 8-9
-    originalEndDate: '2027-02-09',
-    changeDecidedAt: '2027-02-11T12:00:00.000Z', // the extension to add Feb 10 was approved Feb 11, AFTER the Feb 10 cutoff
-  }
-  check(
-    'Amended request: original days (decided before cutoff) do not count again, but the newly-added day (decided after cutoff) does',
-    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [amended], type: 'sick', balancesAsOf: '2027-02-10' }) === 40 - 8 // only the new Feb 10 day (8h) counts
-  )
+  const afterFirstApproval = buildApprovedDays('2027-01-05', '2027-01-05', 8, '2026-12-01T00:00:00.000Z')
+  const afterChange1 = applyApprovedDaysChange(afterFirstApproval, '2027-01-05', '2027-01-06', 8, '2027-01-06T09:00:00.000Z')
+  const afterChange2 = applyApprovedDaysChange(afterChange1, '2027-01-05', '2027-01-07', 8, '2027-01-07T09:00:00.000Z')
 
-  const amendedDecidedBeforeCutoff = { ...amended, changeDecidedAt: '2027-02-09T12:00:00.000Z' } // the change itself was ALSO decided before the cutoff
+  const request = { id: 'seq-1', type: 'sick', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-07', hoursPerDay: 8, totalHours: 24, approvedDays: afterChange2 }
   check(
-    'Amended request: if the change was ALSO decided before the cutoff, the newly-added on/before-cutoff day is already baked in too',
-    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [amendedDecidedBeforeCutoff], type: 'sick', balancesAsOf: '2027-02-10' }) === 40
+    'Bug #3: two sequential approved changes each keep their own day-level decision time - available is 16h, not the buggy 8h',
+    computeAvailableBalance({ storedBalanceHours: 24, otherRequests: [request], type: 'sick', balancesAsOf: '2027-01-06' }) === 16
   )
-
-  // A request never amended (no originalStartDate/changeDecidedAt) must
-  // produce the exact same result as before this refactor.
-  const neverAmended = { id: 'plain', type: 'sick', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-09', hoursPerDay: 8, totalHours: 16, decidedAt: '2027-02-07T12:00:00.000Z' }
+  // Jan 5 and Jan 6 were both decided on/before the Jan 6 cutoff (already
+  // baked into the 24h stored balance); only Jan 7, decided after it, is
+  // still owed.
   check(
-    'A never-amended request behaves identically to the pre-amendment bulk calculation',
-    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [neverAmended], type: 'sick', balancesAsOf: '2027-02-06' }) === 40 - 16
+    "Bug #3: each day's own approvedAt survived the second amendment unchanged",
+    afterChange2.find((d) => d.date === '2027-01-05').approvedAt === '2026-12-01T00:00:00.000Z' &&
+      afterChange2.find((d) => d.date === '2027-01-06').approvedAt === '2027-01-06T09:00:00.000Z' &&
+      afterChange2.find((d) => d.date === '2027-01-07').approvedAt === '2027-01-07T09:00:00.000Z'
   )
 }
 
-// --- computeAvailableBalance: a pending change counts the LARGER of old/new hours ---
+// --- computeAvailableBalance: a pending change counts only NET NEW hours (bug #1) ---
 {
+  // Approved Jan 5-6 (24h... well, 16h at 8h/day - matching the bug report's
+  // own numbers exactly), balances saved through Jan 6 with 24h stored.
+  // Employee proposes extending through Jan 7 (one new day). Only that new
+  // day's 8h should be held back - not the proposal's full 3-day/24h total,
+  // which would double-count the two days that are simply carried forward
+  // unchanged from the current approval.
+  const approvedDays = buildApprovedDays('2027-01-05', '2027-01-06', 8, '2026-12-01T00:00:00.000Z')
   const approvedWithPendingExtension = {
     id: 'pc-1',
     type: 'sick',
     status: 'approved',
-    startDate: '2027-03-01',
-    endDate: '2027-03-01', // currently approved: 1 day = 8h
+    startDate: '2027-01-05',
+    endDate: '2027-01-06',
     hoursPerDay: 8,
-    totalHours: 8,
-    decidedAt: '2027-01-01T12:00:00.000Z',
-    pendingChange: { startDate: '2027-03-01', endDate: '2027-03-03', hoursPerDay: 8, totalHours: 24, isCancellation: false }, // proposed: 3 days = 24h
+    totalHours: 16,
+    approvedDays,
+    pendingChange: { startDate: '2027-01-05', endDate: '2027-01-07', hoursPerDay: 8, totalHours: 24, isCancellation: false },
   }
   check(
-    'Pending extension: the larger (proposed, 24h) is counted, not the smaller current 8h',
-    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [approvedWithPendingExtension], type: 'sick' }) === 40 - 24
+    'Bug #1: a pending extension counts only the net-new day (8h), not the full proposed total (24h) - available is 16h, not the buggy 0h',
+    computeAvailableBalance({ storedBalanceHours: 24, otherRequests: [approvedWithPendingExtension], type: 'sick', balancesAsOf: '2027-01-06' }) === 16
   )
 
+  // A proposed SHORTENING never gives hours back early - the full current
+  // hold remains counted exactly as if no change were pending at all, until
+  // Bryson actually decides it.
   const approvedWithPendingShortening = {
     id: 'pc-2',
     type: 'sick',
     status: 'approved',
     startDate: '2027-03-01',
-    endDate: '2027-03-03', // currently approved: 3 days = 24h
+    endDate: '2027-03-03', // currently approved: 3 days = 24h, none of it locked (no balancesAsOf)
     hoursPerDay: 8,
     totalHours: 24,
-    decidedAt: '2027-01-01T12:00:00.000Z',
+    approvedDays: buildApprovedDays('2027-03-01', '2027-03-03', 8, '2027-01-01T12:00:00.000Z'),
     pendingChange: { startDate: '2027-03-01', endDate: '2027-03-01', hoursPerDay: 8, totalHours: 8, isCancellation: false }, // proposed: 1 day = 8h
   }
   check(
-    'Pending shortening: the larger (current, 24h) is counted, not the smaller proposed 8h, so nothing is ever double-booked',
+    'Pending shortening: the full current hold (24h) remains counted, never reduced until Bryson approves',
     computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [approvedWithPendingShortening], type: 'sick' }) === 40 - 24
   )
 
@@ -418,12 +471,23 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
     endDate: '2027-03-01',
     hoursPerDay: 8,
     totalHours: 8,
-    decidedAt: '2027-01-01T12:00:00.000Z',
+    approvedDays: buildApprovedDays('2027-03-01', '2027-03-01', 8, '2027-01-01T12:00:00.000Z'),
     pendingChange: { isCancellation: true, totalHours: 0 },
   }
   check(
     'Pending cancellation: the current approved hours (8h) remain fully counted until Bryson decides',
     computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [approvedWithPendingCancellation], type: 'sick' }) === 40 - 8
+  )
+
+  // Legacy data with no approvedDays at all falls back to the proposed
+  // change's full total, the simpler pre-existing conservative behavior.
+  const legacyPending = {
+    id: 'pc-4', type: 'sick', status: 'approved', startDate: '2027-03-01', endDate: '2027-03-01', hoursPerDay: 8, totalHours: 8,
+    pendingChange: { startDate: '2027-03-01', endDate: '2027-03-03', hoursPerDay: 8, totalHours: 24, isCancellation: false },
+  }
+  check(
+    'Legacy data with no approvedDays falls back to the full proposed total',
+    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [legacyPending], type: 'sick' }) === 40 - 8 - 24
   )
 }
 
@@ -446,6 +510,20 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
 
   const noChange = { ...request, pendingChange: null }
   check('recomputeChangeWarnings: returns no warnings when there is no pending change', recomputeChangeWarnings({ request: noChange, employee, otherRequestsForEmployee: [noChange] }).length === 0)
+
+  // Bug #1's false-positive: 16h stored, currently approved Jan 5-6 (both
+  // locked, already baked in), proposing to extend through Jan 7 - only 8h
+  // of NEW hours, which fits easily. The old bulk-total comparison (24h
+  // against 16h) would have wrongly flagged this as over-balance.
+  const employee2 = { id: 'emp-2', sickBalanceHours: 16, balancesAsOf: '2027-01-06' }
+  const approvedDays2 = buildApprovedDays('2027-01-05', '2027-01-06', 8, '2026-12-01T00:00:00.000Z')
+  const request2 = {
+    id: 'r2', employeeId: 'emp-2', type: 'sick', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-06', hoursPerDay: 8, totalHours: 16,
+    approvedDays: approvedDays2,
+    pendingChange: { startDate: '2027-01-05', endDate: '2027-01-07', hoursPerDay: 8, totalHours: 24, isCancellation: false, proposedAt: '2027-01-06T12:00:00.000Z' },
+  }
+  const warnings2 = recomputeChangeWarnings({ request: request2, employee: employee2, otherRequestsForEmployee: [request2] })
+  check("Bug #1: no false over-balance flag when only the net-new hours (8h) are checked against what's available (16h)", !warnings2.some((w) => /exceeds/i.test(w)))
 }
 
 console.log(`\n${pass} passed, ${fail} failed`)

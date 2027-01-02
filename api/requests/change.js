@@ -1,7 +1,7 @@
 import { getStorage } from '../_lib/storage.js'
 import { requireActiveSession } from '../_lib/auth.js'
 import { withErrorHandling, sendJson } from '../_lib/http.js'
-import { validateRequest, validateSickChange, computeAvailableBalance, overlappingRequests, todayInEastern } from '../../src/timeoff/rules.js'
+import { validateRequest, validateSickChange, computeAvailableBalance, overlapWarning, todayInEastern } from '../../src/timeoff/rules.js'
 
 // Employee self-service: change the dates/hours on, or cancel, their own
 // SICK request. PTO has no change/cancel workflow at all - only the
@@ -40,19 +40,36 @@ export default withErrorHandling(async (req, res) => {
   if (isCancellation) {
     if (existing.status === 'pending') {
       // A pending request can simply be withdrawn outright - there's no
-      // approval to preserve and nothing for Bryson to weigh in on.
-      await storage.decideRequest(requestId, { status: 'cancelled', decidedBy: employee.id }).catch(() => null)
-      // decideRequest only updates rows still in 'pending' status, which
-      // this is, but it also sets decided_by to an employee id on a column
-      // that's typed to reference any employee, not specifically an admin -
-      // that's fine here, it's just an audit pointer to who cancelled it.
-      await storage.recordHistory({ requestId, actorId: employee.id, action: 'updated_pending', details: { cancelled: true } })
+      // approval to preserve and nothing for Bryson to weigh in on. Guards
+      // on status = 'pending' at the database level, so if Bryson decides
+      // this SAME request at the same moment, exactly one of the two
+      // requests wins the race - the loser here gets back null, and must
+      // be told this failed rather than claiming success regardless.
+      const withdrawn = await storage.withdrawPendingRequest(requestId, employee.id)
+      if (!withdrawn) {
+        return sendJson(res, 409, { error: 'already_decided', message: 'Bryson just decided on this request - it can no longer be withdrawn. Refresh to see the outcome.' })
+      }
+      await storage.recordHistory({ requestId, actorId: employee.id, action: 'withdrawn', details: {} })
+
+      try {
+        const { sendNewRequestNotification } = await import('../_lib/email.js')
+        await sendNewRequestNotification({
+          employeeName: employee.displayName,
+          type: existing.type,
+          startDate: existing.startDate,
+          endDate: existing.endDate,
+          totalHours: 0,
+          warnings: [`${employee.displayName} withdrew this pending request before it was decided.`],
+        })
+      } catch (err) {
+        console.error('Withdrawal notification email failed:', err.message)
+      }
+
       return sendJson(res, 200, { ok: true, status: 'cancelled' })
     }
 
     const check = validateSickChange({
-      originalStartDate: existing.originalStartDate || existing.startDate,
-      originalEndDate: existing.originalEndDate || existing.endDate,
+      currentApprovedDays: existing.approvedDays,
       isCancellation: true,
       balancesAsOf: employee.balancesAsOf,
     })
@@ -101,10 +118,8 @@ export default withErrorHandling(async (req, res) => {
   })
   if (!result.valid) return sendJson(res, 400, { error: 'invalid_request', errors: result.errors })
 
-  const overlaps = overlappingRequests({ startDate, endDate }, others)
-  if (overlaps.length) {
-    result.warnings.push(`This change overlaps another request (${overlaps[0].startDate} to ${overlaps[0].endDate}).`)
-  }
+  const overlap = overlapWarning({ startDate, endDate }, others)
+  if (overlap) result.warnings.push(overlap)
 
   if (existing.status === 'pending') {
     const updated = await storage.updatePendingRequest(requestId, employee.id, { startDate, endDate, hoursPerDay, totalHours: result.totalHours })
@@ -121,14 +136,15 @@ export default withErrorHandling(async (req, res) => {
     return sendJson(res, 200, { ok: true, status: 'updated', request: updated, warnings: result.warnings })
   }
 
-  // Approved request: a day on/before balancesAsOf can't be removed by the
-  // employee themselves - check this against the ORIGINAL approved range,
-  // not whatever the current range happens to be after any earlier change.
+  // Approved request: a day already reflected in the stored balance can't
+  // be removed, or have its hours changed, by the employee themselves -
+  // check this against the request's CURRENT approved days, which already
+  // account for any earlier approved change, not just its original range.
   const check = validateSickChange({
-    originalStartDate: existing.originalStartDate || existing.startDate,
-    originalEndDate: existing.originalEndDate || existing.endDate,
+    currentApprovedDays: existing.approvedDays,
     proposedStartDate: startDate,
     proposedEndDate: endDate,
+    proposedHoursPerDay: hoursPerDay,
     balancesAsOf: employee.balancesAsOf,
   })
   if (!check.allowed) return sendJson(res, 400, { error: 'change_not_allowed', message: check.reason })

@@ -271,56 +271,57 @@ await check('old session is refused after deactivation (bug #8 regression, via r
 // ---- the balance-cutoff rewrite (item #1) - exact scenarios Business Brain ran ----
 
 await check('balance cutoff #1: 40h stored, Feb 8-12 PTO (40h, all workdays) approved Jan 5, balancesAsOf Jan 6 -> available is 0', async () => {
-  const { computeAvailableBalance } = await import('../src/timeoff/rules.js')
-  const req = { id: 'r1', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40, decidedAt: '2027-01-05T12:00:00.000Z' }
+  const { computeAvailableBalance, buildApprovedDays } = await import('../src/timeoff/rules.js')
+  const req = { id: 'r1', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40, approvedDays: buildApprovedDays('2027-02-08', '2027-02-12', 8, '2027-01-05T12:00:00.000Z') }
   const available = computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [req], type: 'pto', balancesAsOf: '2027-01-06' })
   assert.equal(available, 0)
 })
 
 await check('balance cutoff #2: pending 16h shows 24h available; approving it the same day (leave still in the future) must still show 24h, not jump back to 40h', async () => {
-  const { computeAvailableBalance } = await import('../src/timeoff/rules.js')
+  const { computeAvailableBalance, buildApprovedDays } = await import('../src/timeoff/rules.js')
   const pendingReq = { id: 'r2', type: 'pto', status: 'pending', startDate: '2027-06-01', endDate: '2027-06-02', hoursPerDay: 8, totalHours: 16 }
   const beforeApproval = computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [pendingReq], type: 'pto', balancesAsOf: '2027-01-06' })
   assert.equal(beforeApproval, 24)
 
-  const approvedSameDay = { ...pendingReq, status: 'approved', decidedAt: '2027-01-06T18:00:00.000Z' } // decided same day as balancesAsOf
+  // decided same day as balancesAsOf
+  const approvedSameDay = { ...pendingReq, status: 'approved', approvedDays: buildApprovedDays('2027-06-01', '2027-06-02', 8, '2027-01-06T18:00:00.000Z') }
   const afterApproval = computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [approvedSameDay], type: 'pto', balancesAsOf: '2027-01-06' })
   assert.equal(afterApproval, 24, 'approving a future-dated request must not un-reserve its hours just because it was decided on/before the cutoff')
 })
 
 await check('balance cutoff #3: 8h taken Jan 4, approved Dec 15, balance updated to 32 as of Jan 6 -> stays 32', async () => {
-  const { computeAvailableBalance } = await import('../src/timeoff/rules.js')
-  const req = { id: 'r3', type: 'pto', status: 'approved', startDate: '2027-01-04', endDate: '2027-01-04', hoursPerDay: 8, totalHours: 8, decidedAt: '2026-12-15T12:00:00.000Z' }
+  const { computeAvailableBalance, buildApprovedDays } = await import('../src/timeoff/rules.js')
+  const req = { id: 'r3', type: 'pto', status: 'approved', startDate: '2027-01-04', endDate: '2027-01-04', hoursPerDay: 8, totalHours: 8, approvedDays: buildApprovedDays('2027-01-04', '2027-01-04', 8, '2026-12-15T12:00:00.000Z') }
   const available = computeAvailableBalance({ storedBalanceHours: 32, otherRequests: [req], type: 'pto', balancesAsOf: '2027-01-06' })
   assert.equal(available, 32, 'a day already taken AND decided before the cutoff is assumed already baked into the 32h Bryson typed in')
 })
 
 await check('balance cutoff #4: Jan 5-8 (Mon-Thu) request, balancesAsOf Jan 6, decided on/before the cutoff -> counts only Jan 7-8 (2 workdays), not all 4', async () => {
-  const { computeAvailableBalance } = await import('../src/timeoff/rules.js')
+  const { computeAvailableBalance, buildApprovedDays } = await import('../src/timeoff/rules.js')
   // 2027-01-05 is a Tuesday in this test's calendar; what matters is only
   // that all 4 days are Mon-Fri (no weekend in range), per the scenario.
-  const req = { id: 'r4', type: 'pto', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-08', hoursPerDay: 8, totalHours: 32, decidedAt: '2027-01-05T09:00:00.000Z' }
+  const req = { id: 'r4', type: 'pto', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-08', hoursPerDay: 8, totalHours: 32, approvedDays: buildApprovedDays('2027-01-05', '2027-01-08', 8, '2027-01-05T09:00:00.000Z') }
   const available = computeAvailableBalance({ storedBalanceHours: 100, otherRequests: [req], type: 'pto', balancesAsOf: '2027-01-06' })
   assert.equal(available, 100 - 2 * 8, 'only Jan 7 and Jan 8 (strictly after the Jan 6 cutoff) should count; Jan 5-6 are assumed already reflected since this was decided before the cutoff')
 })
 
 await check('balance cutoff #5: sick leave for Jan 5, approved Jan 7, balancesAsOf Jan 6 -> still counts Jan 5 (decided AFTER the cutoff rescues an on/before leave day)', async () => {
-  const { computeAvailableBalance } = await import('../src/timeoff/rules.js')
-  const req = { id: 'r5', type: 'sick', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-05', hoursPerDay: 8, totalHours: 8, decidedAt: '2027-01-07T09:00:00.000Z' }
+  const { computeAvailableBalance, buildApprovedDays } = await import('../src/timeoff/rules.js')
+  const req = { id: 'r5', type: 'sick', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-05', hoursPerDay: 8, totalHours: 8, approvedDays: buildApprovedDays('2027-01-05', '2027-01-05', 8, '2027-01-07T09:00:00.000Z') }
   const available = computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [req], type: 'sick', balancesAsOf: '2027-01-06' })
   assert.equal(available, 32, 'Jan 5 is on/before the cutoff, but it was decided AFTER the cutoff, so balancesAsOf=32 could not have reflected it yet')
 })
 
 await check('balance cutoff: denied requests never count, regardless of dates', async () => {
   const { computeAvailableBalance } = await import('../src/timeoff/rules.js')
-  const req = { id: 'r6', type: 'pto', status: 'denied', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40, decidedAt: '2027-01-05T12:00:00.000Z' }
+  const req = { id: 'r6', type: 'pto', status: 'denied', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40 }
   const available = computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [req], type: 'pto', balancesAsOf: '2027-01-06' })
   assert.equal(available, 40)
 })
 
 await check('balance cutoff: missing balancesAsOf counts everything (no cutoff at all)', async () => {
-  const { computeAvailableBalance } = await import('../src/timeoff/rules.js')
-  const req = { id: 'r7', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-08', hoursPerDay: 8, totalHours: 8, decidedAt: '2020-01-01T00:00:00.000Z' }
+  const { computeAvailableBalance, buildApprovedDays } = await import('../src/timeoff/rules.js')
+  const req = { id: 'r7', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-08', hoursPerDay: 8, totalHours: 8, approvedDays: buildApprovedDays('2027-02-08', '2027-02-08', 8, '2020-01-01T00:00:00.000Z') }
   const available = computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [req], type: 'pto', balancesAsOf: null })
   assert.equal(available, 32)
 })
@@ -369,7 +370,7 @@ await check('sick change: a still-PENDING request is updated in place directly, 
   assert.equal(changed.json.request.totalHours, 24)
 })
 
-await check('sick change: extending an APPROVED request proposes a change while the original approval stays fully in effect; denying it discards the proposal untouched; approving it applies it and snapshots the original range', async () => {
+await check('sick change: extending an APPROVED request proposes a change while the original approval stays fully in effect; denying it discards the proposal untouched; approving it applies it and records per-day approvals', async () => {
   const { browser: danaBrowser, employeeId } = await setupFreshEmployee('dana', 'Dana D')
   const created = await danaBrowser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-15', endDate: '2027-02-16', hoursPerDay: 8 } })
   const requestId = created.json.request.id
@@ -408,10 +409,12 @@ await check('sick change: extending an APPROVED request proposes a change while 
   assert.equal(applied.json.request.startDate, '2027-02-15')
   assert.equal(applied.json.request.endDate, '2027-02-18')
   assert.equal(applied.json.request.totalHours, 32)
-  assert.equal(applied.json.request.originalStartDate, '2027-02-15', "the FIRST approval's range must be snapshotted")
-  assert.equal(applied.json.request.originalEndDate, '2027-02-16')
-  assert.ok(applied.json.request.changeDecidedAt, 'changeDecidedAt must be set once a change is applied')
   assert.equal(applied.json.request.pendingChange, null)
+  assert.equal(applied.json.request.approvedDays.length, 4, 'one per-day entry per Mon-Fri workday in the amended range (Feb 15-18)')
+  const day15 = applied.json.request.approvedDays.find((d) => d.date === '2027-02-15')
+  const day18 = applied.json.request.approvedDays.find((d) => d.date === '2027-02-18')
+  assert.ok(day15 && day15.approvedAt, 'Feb 15 (part of the original approval) keeps its own approvedAt')
+  assert.ok(day18 && day18.approvedAt, 'Feb 18 (newly added by this change) gets its own approvedAt, independent of Feb 15')
 })
 
 await check('sick change: a day already on/before balancesAsOf cannot be removed by shortening, but extending past it is still fine', async () => {
@@ -459,6 +462,108 @@ await check('sick change: authorization is enforced server-side - one employee c
   const ptoChangeAttempt = await carolBrowser.call(changeRequestHandler, { method: 'POST', body: { requestId: ptoRequest.json.request.id, isCancellation: true } })
   assert.equal(ptoChangeAttempt.statusCode, 400)
   assert.equal(ptoChangeAttempt.json.error, 'pto_has_no_change_workflow')
+})
+
+await check('sick change: two sequential approved changes each persist their own per-day approvedAt (bug #3), via the real handlers', async () => {
+  const { browser, employeeId } = await setupFreshEmployee('ivy', 'Ivy I')
+  const created = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-15', endDate: '2027-02-15', hoursPerDay: 8 } })
+  const requestId = created.json.request.id
+  await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+
+  await browser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-02-15', endDate: '2027-02-16', hoursPerDay: 8 } })
+  const afterChange1 = await adminBrowser.call(decideChangeHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+  assert.equal(afterChange1.json.request.approvedDays.length, 2)
+
+  await browser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-02-15', endDate: '2027-02-17', hoursPerDay: 8 } })
+  const afterChange2 = await adminBrowser.call(decideChangeHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+  assert.equal(afterChange2.json.request.approvedDays.length, 3, 'Feb 15, 16, and 17 must all be present after two successive approved changes')
+
+  const day15 = afterChange1.json.request.approvedDays.find((d) => d.date === '2027-02-15')
+  const day15After = afterChange2.json.request.approvedDays.find((d) => d.date === '2027-02-15')
+  assert.equal(day15After.approvedAt, day15.approvedAt, "Feb 15's approvedAt from the FIRST approval must survive the SECOND change completely untouched")
+
+  const day16AfterChange1 = afterChange1.json.request.approvedDays.find((d) => d.date === '2027-02-16')
+  const day16AfterChange2 = afterChange2.json.request.approvedDays.find((d) => d.date === '2027-02-16')
+  assert.equal(day16AfterChange2.approvedAt, day16AfterChange1.approvedAt, "Feb 16's approvedAt from change 1 must survive change 2 untouched - this is exactly what the old single changeDecidedAt field could not do")
+})
+
+await check('sick change: altering hours-per-day on an already-locked day is refused, even when every day is still present (bug #5)', async () => {
+  const { browser, employeeId } = await setupFreshEmployee('jack', 'Jack J', { balancesAsOf: '2027-02-09' }) // locks Feb 8, 9
+  const created = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-08', endDate: '2027-02-09', hoursPerDay: 8 } })
+  const requestId = created.json.request.id
+  await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+
+  const hoursChange = await browser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-02-08', endDate: '2027-02-09', hoursPerDay: 4 } })
+  assert.equal(hoursChange.statusCode, 400, 'every locked day is still present, but at a different hoursPerDay - must still be refused')
+  assert.equal(hoursChange.json.error, 'change_not_allowed')
+})
+
+await check('overlappingRequests via /api/requests/create: a new request overlapping a pending sibling is flagged; one overlapping only a cancelled sibling is not (bugs #4 and #6)', async () => {
+  const { browser, employeeId } = await setupFreshEmployee('kate', 'Kate K')
+  const first = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-03-08', endDate: '2027-03-09', hoursPerDay: 8 } })
+  assert.equal(first.json.warnings.length, 0, 'the very first request has nothing to overlap yet')
+
+  const overlapping = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'pto', startDate: '2027-03-09', endDate: '2027-03-10', hoursPerDay: 8 } })
+  assert.equal(overlapping.statusCode, 201, 'an overlap is a warning, not a hard block')
+  assert.ok(overlapping.json.warnings.some((w) => /overlaps/i.test(w)), 'a new request overlapping a still-pending sibling must be flagged (bug #6 - this was never checked at all before)')
+
+  await browser.call(changeRequestHandler, { method: 'POST', body: { requestId: first.json.request.id, isCancellation: true } })
+  const afterCancel = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-03-08', endDate: '2027-03-08', hoursPerDay: 8 } })
+  assert.ok(
+    !afterCancel.json.warnings.some((w) => /overlaps/i.test(w)),
+    'a cancelled sibling must never count as an overlap (bug #4) - note the still-pending 2nd request above does still legitimately overlap Mar 9, so this checks Mar 8 specifically, which only the now-cancelled first request ever touched'
+  )
+})
+
+await check('withdrawing a pending request loses a true race against Bryson deciding it first (bug #7)', async () => {
+  const { browser, employeeId } = await setupFreshEmployee('liam', 'Liam L')
+  const created = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-03-15', endDate: '2027-03-15', hoursPerDay: 8 } })
+  const requestId = created.json.request.id
+
+  // Bryson approves it first...
+  const decided = await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+  assert.equal(decided.statusCode, 200)
+
+  // ...so the employee's withdrawal, landing a moment later, must lose the
+  // race rather than silently reporting success while the request is
+  // actually still approved. Exercises the real storage guard directly -
+  // the request is no longer 'pending' by the time this runs.
+  const { getStorage } = await import('../api/_lib/storage.js')
+  const storage = await getStorage()
+  const lostRace = await storage.withdrawPendingRequest(requestId, employeeId)
+  assert.equal(lostRace, null, 'withdrawPendingRequest must refuse once the request is no longer pending, not silently succeed')
+
+  const stillApproved = await storage.getRequestById(requestId)
+  assert.equal(stillApproved.status, 'approved', 'the approval must stand - the employee never actually won the race')
+})
+
+await check("re-approving a pending change is refused if Bryson's own balance update locked a day it would remove, in between (bug #8)", async () => {
+  const { browser, employeeId } = await setupFreshEmployee('maya', 'Maya M', { balancesAsOf: '2020-01-01' }) // nothing locked yet
+  const created = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-02-08', endDate: '2027-02-09', hoursPerDay: 8 } })
+  const requestId = created.json.request.id
+  await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+
+  // Employee proposes shortening to just Feb 8 (dropping Feb 9) - allowed
+  // right now, since balancesAsOf is still 2020-01-01 and nothing is locked.
+  const proposed = await browser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-02-08', endDate: '2027-02-08', hoursPerDay: 8 } })
+  assert.equal(proposed.statusCode, 200)
+
+  // Bryson then runs payroll and updates balances with a cutoff that now
+  // locks Feb 9 - the exact day the pending change would remove.
+  await adminBrowser.call(balancesHandler, { method: 'POST', body: { employeeId, ptoBalanceHours: 0, sickBalanceHours: 40, balancesAsOf: '2027-02-09' } })
+
+  const applyAttempt = await adminBrowser.call(decideChangeHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+  assert.equal(applyAttempt.statusCode, 409, 'approving this change now must be refused - Feb 9 became locked after the change was proposed')
+  assert.equal(applyAttempt.json.error, 'change_no_longer_allowed')
+
+  const stillUnchanged = await (await import('../api/_lib/storage.js')).getStorage().then((s) => s.getRequestById(requestId))
+  assert.equal(stillUnchanged.endDate, '2027-02-09', 'the unsafe change must not have been applied - the request is still its pre-change range')
+  assert.ok(stillUnchanged.pendingChange, 'the proposal stays pending so Bryson can explicitly deny it (or the employee can drop it) rather than being silently discarded')
+
+  // Denying it (rather than approving) always remains safe, regardless of
+  // any balance update in between.
+  const denyInstead = await adminBrowser.call(decideChangeHandler, { method: 'POST', body: { requestId, decision: 'denied' } })
+  assert.equal(denyInstead.statusCode, 200)
 })
 
 if (failures > 0) {
