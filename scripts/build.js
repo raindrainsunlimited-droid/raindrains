@@ -660,7 +660,7 @@ function blogPostPages() {
     <span class="eyebrow">Blog</span>
     <h1 style="margin:16px 0 10px">${p.title}</h1>
     <p style="color:var(--text-muted);font-weight:600;margin-bottom:28px">${formatBlogDate(p.date)}</p>
-    <img src="${p.image.src}" alt="${p.image.alt}" style="width:100%;border-radius:14px;margin-bottom:8px" width="900" height="600">
+    <img src="${p.image.src}" alt="${p.image.alt}" style="width:100%;height:auto;border-radius:14px;margin-bottom:8px">
   </div>
 </section>
 <section class="section" style="padding-top:28px">
