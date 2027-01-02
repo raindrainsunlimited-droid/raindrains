@@ -187,7 +187,7 @@ function dayIsLocked(day, balancesAsOf) {
 // reflected in the stored balance, and so still need to be subtracted from
 // it to get the true available balance. Locked days contribute 0: they're
 // already accounted for in storedBalanceHours itself.
-function approvedDaysHours(approvedDays, balancesAsOf) {
+export function approvedDaysHours(approvedDays, balancesAsOf) {
   return (approvedDays || []).reduce((sum, day) => (dayIsLocked(day, balancesAsOf) ? sum : sum + day.hoursPerDay), 0)
 }
 
@@ -232,7 +232,7 @@ export function applyApprovedDaysChange(currentApprovedDays, newStartDate, newEn
 // decrease, or a proposed removal of a day, never subtracts anything here -
 // nothing is given back until Bryson actually approves the change (see
 // computeAvailableBalance below).
-function netNewPendingHours(currentApprovedDays, proposedStartDate, proposedEndDate, proposedHoursPerDay) {
+export function netNewPendingHours(currentApprovedDays, proposedStartDate, proposedEndDate, proposedHoursPerDay) {
   const currentByDate = new Map((currentApprovedDays || []).map((d) => [d.date, d.hoursPerDay]))
   let net = 0
   for (const date of workdayIsoList(proposedStartDate, proposedEndDate)) {

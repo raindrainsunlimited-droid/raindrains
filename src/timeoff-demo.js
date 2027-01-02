@@ -14,6 +14,8 @@ import {
   overlapWarning,
   buildApprovedDays,
   applyApprovedDaysChange,
+  netNewPendingHours,
+  approvedDaysHours,
 } from './timeoff/rules.js'
 import { escapeHtml } from './timeoff-client.js'
 
@@ -146,7 +148,7 @@ function renderEmployeeView(employee, { pendingWarnings } = {}) {
             }
             const canChange = r.type === 'sick' && (r.status === 'pending' || (r.status === 'approved' && !r.pendingChange))
             const actions = canChange
-              ? `<button class="btn btn-ghost" data-demo-change="${r.id}">Change end date</button> <button class="btn btn-ghost" data-demo-cancel="${r.id}">Cancel request</button>`
+              ? `<button class="btn btn-ghost" data-demo-change="${r.id}">Change end date</button> <button class="btn btn-ghost" data-demo-cancel="${r.id}">Cancel request</button><div class="tof-error" data-row-error="${r.id}" style="display:none;margin-top:6px"></div>`
               : ''
             return `<tr><td data-label="Type">${escapeHtml(r.type.toUpperCase())}</td><td data-label="Dates"><span class="tof-date-range">${r.startDate} – ${r.endDate}</span></td><td data-label="Hours">${r.totalHours}h</td><td data-label="Status">${statusCell}</td><td class="tof-row-actions">${actions}</td></tr>`
           })
@@ -199,7 +201,15 @@ function renderEmployeeView(employee, { pendingWarnings } = {}) {
       if (!r) return
       const verb = r.status === 'approved' ? 'ask Bryson to cancel' : 'withdraw'
       if (!confirm(`Are you sure you want to ${verb} this sick request (${r.startDate} \u2013 ${r.endDate})?`)) return
-      applySickChange(employee, r, { isCancellation: true })
+      const result = applySickChange(employee, r, { isCancellation: true })
+      if (!result.ok) {
+        const rowError = viewEl.querySelector(`[data-row-error="${r.id}"]`)
+        if (rowError) {
+          rowError.textContent = result.message
+          rowError.style.display = ''
+        }
+        return
+      }
       renderEmployeeView(employee)
     })
   )
@@ -372,7 +382,7 @@ function renderAdminView() {
 // Mirrors the real server's /api/requests/change handler (api/requests/change.js)
 // against the in-memory demo state instead of a database. change is either
 // { isCancellation: true } or { startDate, endDate, hoursPerDay }.
-function applySickChange(employee, req, change) {
+export function applySickChange(employee, req, change) {
   if (req.type !== 'sick') return { ok: false, message: 'PTO requests cannot be changed or cancelled after submission.' }
   if (req.status !== 'pending' && req.status !== 'approved') return { ok: false, message: 'Only pending or approved requests can be changed.' }
   if (req.status === 'approved' && req.pendingChange) return { ok: false, message: 'A change is already awaiting a decision on this request.' }
@@ -398,12 +408,34 @@ function applySickChange(employee, req, change) {
     return { ok: true, warnings: [] }
   }
 
-  const availableBalanceHours = computeAvailableBalance({ storedBalanceHours: employee.sickBalanceHours, otherRequests: others, type: 'sick', balancesAsOf: employee.balancesAsOf })
+  // Same distinction as the real API (api/requests/change.js): a PENDING
+  // request's full proposed total is correctly compared against the
+  // balance (nothing of its own is held yet), but an APPROVED request's
+  // current days are already reflected in/around the balance, so that
+  // same full-total comparison double-counts them - check NET NEW hours
+  // instead, matching what Bryson's recomputed warnings already show.
+  const storedBalanceHours = employee.sickBalanceHours
+  const availableBalanceHours = req.status === 'pending'
+    ? computeAvailableBalance({ storedBalanceHours, otherRequests: others, type: 'sick', balancesAsOf: employee.balancesAsOf })
+    : undefined
   const result = validateRequest({ type: 'sick', startDate: change.startDate, endDate: change.endDate, hoursPerDay: change.hoursPerDay, submittedOn: today(), availableBalanceHours })
   if (!result.valid) return { ok: false, message: result.errors.join(' ') }
 
   const overlap = overlapWarning({ startDate: change.startDate, endDate: change.endDate }, others)
   if (overlap) result.warnings.push(overlap)
+
+  if (req.status === 'approved') {
+    const currentApprovedDays = req.approvedDays
+    const netNew = netNewPendingHours(currentApprovedDays, change.startDate, change.endDate, change.hoursPerDay)
+    const currentHours = currentApprovedDays && currentApprovedDays.length
+      ? approvedDaysHours(currentApprovedDays, employee.balancesAsOf)
+      : req.totalHours
+    const availableExcludingThis = computeAvailableBalance({ storedBalanceHours, otherRequests: others, type: 'sick', balancesAsOf: employee.balancesAsOf })
+    const availableForNetNew = availableExcludingThis - currentHours
+    if (netNew > availableForNetNew) {
+      result.warnings.push(`This change (${netNew}h of new hours) exceeds the employee's available sick balance (${availableForNetNew}h, after accounting for other pending/approved requests).`)
+    }
+  }
 
   if (req.status === 'pending') {
     req.startDate = change.startDate

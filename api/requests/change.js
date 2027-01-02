@@ -1,7 +1,7 @@
 import { getStorage } from '../_lib/storage.js'
 import { requireActiveSession } from '../_lib/auth.js'
 import { withErrorHandling, sendJson } from '../_lib/http.js'
-import { validateRequest, validateSickChange, computeAvailableBalance, overlapWarning, todayInEastern } from '../../src/timeoff/rules.js'
+import { validateRequest, validateSickChange, computeAvailableBalance, overlapWarning, todayInEastern, netNewPendingHours, approvedDaysHours } from '../../src/timeoff/rules.js'
 
 // Employee self-service: change the dates/hours on, or cancel, their own
 // SICK request. PTO has no change/cancel workflow at all - only the
@@ -97,17 +97,28 @@ export default withErrorHandling(async (req, res) => {
     return sendJson(res, 200, { ok: true, status: 'change_pending', request: updated })
   }
 
-  // Non-cancellation change: validate the proposed new range the same way
-  // a brand-new request would be validated, but checking available balance
-  // with this request's own current hold excluded entirely (its current
-  // commitment is irrelevant to whether the NEW proposed hours would fit).
+  // Non-cancellation change: validate the proposed new range's structure
+  // the same way a brand-new request would be validated. The over-balance
+  // check itself differs by status, though:
+  //
+  // - PENDING: this request holds nothing yet, so the proposed range's
+  //   FULL total is correctly compared against the balance (with only
+  //   OTHER requests excluded) - there's no "current approval" to net
+  //   against.
+  // - APPROVED: this request's current approved days are already
+  //   reflected in/around the stored balance, so comparing the proposed
+  //   range's full total against the balance double-counts every day the
+  //   change merely carries forward unchanged - exactly the false
+  //   "(32h) exceeds ... (16h)" warning this replaces. Skip
+  //   validateRequest's built-in balance check here (omit
+  //   availableBalanceHours) and instead check the change's NET NEW hours
+  //   below, the same way recomputeChangeWarnings does for Bryson's view,
+  //   so the employee sees the same correct warning (or lack of one) at
+  //   submission time that Bryson's own recomputed flags already show.
   const storedBalanceHours = employee.sickBalanceHours
-  const availableBalanceHours = computeAvailableBalance({
-    storedBalanceHours,
-    otherRequests: others,
-    type: 'sick',
-    balancesAsOf: employee.balancesAsOf,
-  })
+  const availableBalanceHours = existing.status === 'pending'
+    ? computeAvailableBalance({ storedBalanceHours, otherRequests: others, type: 'sick', balancesAsOf: employee.balancesAsOf })
+    : undefined
   const result = validateRequest({
     type: 'sick',
     startDate,
@@ -120,6 +131,19 @@ export default withErrorHandling(async (req, res) => {
 
   const overlap = overlapWarning({ startDate, endDate }, others)
   if (overlap) result.warnings.push(overlap)
+
+  if (existing.status === 'approved') {
+    const currentApprovedDays = existing.approvedDays
+    const netNew = netNewPendingHours(currentApprovedDays, startDate, endDate, hoursPerDay)
+    const currentHours = currentApprovedDays && currentApprovedDays.length
+      ? approvedDaysHours(currentApprovedDays, employee.balancesAsOf)
+      : existing.totalHours
+    const availableExcludingThis = computeAvailableBalance({ storedBalanceHours, otherRequests: others, type: 'sick', balancesAsOf: employee.balancesAsOf })
+    const availableForNetNew = availableExcludingThis - currentHours
+    if (netNew > availableForNetNew) {
+      result.warnings.push(`This change (${netNew}h of new hours) exceeds the employee's available sick balance (${availableForNetNew}h, after accounting for other pending/approved requests).`)
+    }
+  }
 
   if (existing.status === 'pending') {
     const updated = await storage.updatePendingRequest(requestId, employee.id, { startDate, endDate, hoursPerDay, totalHours: result.totalHours })

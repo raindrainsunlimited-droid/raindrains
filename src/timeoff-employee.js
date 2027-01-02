@@ -80,7 +80,7 @@ function renderRequests() {
           : `<div class="tof-change-pill">Change pending: ${formatDate(r.pendingChange.startDate)} – ${formatDate(r.pendingChange.endDate)}</div>`
       }
       const actions = canChange(r)
-        ? `<button class="btn btn-ghost" data-change="${r.id}">Change end date</button> <button class="btn btn-ghost" data-cancel="${r.id}">Cancel request</button>`
+        ? `<button class="btn btn-ghost" data-change="${r.id}">Change end date</button> <button class="btn btn-ghost" data-cancel="${r.id}">Cancel request</button><div class="tof-error" data-row-error="${r.id}" style="display:none;margin-top:6px"></div>`
         : ''
       return `<tr>
         <td data-label="Type">${escapeHtml(r.type.toUpperCase())}</td>
@@ -119,7 +119,16 @@ async function cancelRequest(requestId) {
     await apiFetch('/api/requests/change', { method: 'POST', body: { requestId, isCancellation: true } })
     await load()
   } catch (err) {
-    errorEl.textContent = err.message
+    // Shown next to the specific request, not in the unrelated "Request
+    // time off" form card above it - that card can be off-screen on
+    // mobile by the time someone taps Cancel down in the requests table.
+    const rowError = tableBody.querySelector(`[data-row-error="${requestId}"]`)
+    if (rowError) {
+      rowError.textContent = err.message
+      rowError.style.display = ''
+    } else {
+      errorEl.textContent = err.message
+    }
   }
 }
 

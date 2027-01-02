@@ -566,6 +566,41 @@ await check("re-approving a pending change is refused if Bryson's own balance up
   assert.equal(denyInstead.statusCode, 200)
 })
 
+await check('change on an approved request: the employee-facing warning uses NET NEW hours, not the full proposed total (followup bug #1)', async () => {
+  // Exact repro: sick Jan 5-7 approved and paid, balances through Jan 7
+  // with 16h stored. Extending to Jan 8 only needs 8 NEW hours (Jan 8
+  // alone) - the old code compared the FULL proposed total (32h, covering
+  // Jan 5-8) against the stored balance (16h) and wrongly warned, even
+  // though Bryson's own recomputed view never did.
+  const { browser, employeeId } = await setupFreshEmployee('nora', 'Nora N', { sickBalanceHours: 40, balancesAsOf: '2020-01-01' })
+  const created = await browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-01-05', endDate: '2027-01-07', hoursPerDay: 8 } })
+  const requestId = created.json.request.id
+  await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId, decision: 'approved' } })
+  // Payroll runs: Jan 5-7 (24h) is deducted, and the cutoff moves to Jan 7,
+  // locking those same three days in, matching "16h stored" in the repro.
+  await adminBrowser.call(balancesHandler, { method: 'POST', body: { employeeId, ptoBalanceHours: 0, sickBalanceHours: 16, balancesAsOf: '2027-01-07' } })
+
+  const extended = await browser.call(changeRequestHandler, { method: 'POST', body: { requestId, startDate: '2027-01-05', endDate: '2027-01-08', hoursPerDay: 8 } })
+  assert.equal(extended.statusCode, 200, 'extending by one day with only 8h of new hours against a 16h balance must be allowed')
+  assert.equal(extended.json.status, 'change_pending')
+  assert.ok(
+    !extended.json.warnings.some((w) => /exceeds/i.test(w)),
+    `must not warn using the full 32h total against the 16h balance - got warnings: ${JSON.stringify(extended.json.warnings)}`,
+  )
+
+  // Sanity check the other direction, on a separate employee entirely (so
+  // nothing about the first employee's pending change above affects this
+  // math): a change that genuinely needs more NET NEW hours than are
+  // available must still be flagged.
+  const other = await setupFreshEmployee('odell', 'Odell O', { sickBalanceHours: 16, balancesAsOf: '2020-01-01' })
+  const created2 = await other.browser.call(createRequestHandler, { method: 'POST', body: { type: 'sick', startDate: '2027-03-01', endDate: '2027-03-01', hoursPerDay: 8 } })
+  const requestId2 = created2.json.request.id
+  await adminBrowser.call(decideRequestHandler, { method: 'POST', body: { requestId: requestId2, decision: 'approved' } })
+  const overReach = await other.browser.call(changeRequestHandler, { method: 'POST', body: { requestId: requestId2, startDate: '2027-03-01', endDate: '2027-03-09', hoursPerDay: 8 } }) // 6 new workdays = 48h new, way over the remaining 16h
+  assert.equal(overReach.statusCode, 200)
+  assert.ok(overReach.json.warnings.some((w) => /exceeds/i.test(w)), 'a change that genuinely needs more than the available balance must still warn')
+})
+
 if (failures > 0) {
   console.error(`\n${failures} integration test(s) failed.`)
   process.exit(1)
