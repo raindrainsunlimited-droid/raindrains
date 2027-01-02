@@ -802,6 +802,158 @@ ${ctaSection()}
     .replace('</head>', '<meta name="robots" content="noindex, nofollow">\n</head>')
 }
 
+// ---------- Employee time-off (private, unlisted, noindex) ----------
+// Never added to NAV, allPageSlugs(), sitemapXml() or llmsTxt() — that is
+// what keeps it out of the nav, the sitemap and (combined with the noindex
+// meta tag below) search engines. Do not add these slugs to those lists.
+function noindexLayout(opts) {
+  return layout(opts)
+    .replace(/<link rel="canonical"[^>]*>\s*/i, '')
+    .replace('</head>', '<meta name="robots" content="noindex, nofollow">\n<link rel="stylesheet" href="/css/timeoff.css">\n</head>')
+}
+
+function timeOffLoginPage() {
+  const content = `
+<div class="tof-wrap">
+  <div class="tof-login-card">
+    <h1>Rain Drains — Time Off</h1>
+    <p class="sub">Employee &amp; admin sign in</p>
+    <form id="loginForm">
+      <div class="tof-field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required></div>
+      <div class="tof-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary btn-block" type="submit" style="width:100%">Sign in</button>
+      <div class="tof-error" id="loginError"></div>
+    </form>
+    <p class="tof-muted" style="margin-top:18px">No real database is connected yet, so sign-in won\u2019t work for real accounts. <a class="inline-link" href="/employee-time-off/demo/">Try the demo instead &rarr;</a></p>
+  </div>
+</div>
+<script type="module" src="/js/timeoff-login.js"></script>
+`
+  write(
+    'employee-time-off/index.html',
+    noindexLayout({ title: 'Time Off | Rain Drains', description: 'Private employee time-off sign in.', path: '/employee-time-off/', content })
+  )
+}
+
+function timeOffEmployeePage() {
+  const content = `
+<div class="tof-wrap">
+  <div class="tof-card" style="display:flex;justify-content:space-between;align-items:center">
+    <h2 id="welcome" style="margin:0">Loading…</h2>
+    <button class="btn btn-ghost" id="logoutBtn">Log out</button>
+  </div>
+  <div class="tof-card">
+    <h2>Your balances</h2>
+    <div class="tof-balances" id="balances"></div>
+  </div>
+  <div class="tof-card">
+    <h2>Request time off</h2>
+    <form id="newRequestForm">
+      <div class="tof-grid-2">
+        <div class="tof-field"><label for="leaveType">Type</label>
+          <select id="leaveType" name="type"><option value="pto">PTO</option><option value="sick">Sick leave</option></select>
+        </div>
+        <div class="tof-field"><label for="hoursPerDay">Hours/day</label><select id="hoursPerDay" name="hoursPerDay"></select></div>
+        <div class="tof-field"><label for="startDate">Start date</label><input id="startDate" name="startDate" type="date" required></div>
+        <div class="tof-field"><label for="endDate">End date</label><input id="endDate" name="endDate" type="date" required></div>
+      </div>
+      <p class="tof-muted">Sick leave never asks for a reason. For a same-day sick absence, also call or text Bryson directly, since this form alone may not reach him in time.</p>
+      <button class="btn btn-primary" type="submit">Submit request</button>
+      <div class="tof-error" id="requestError"></div>
+      <div id="requestWarnings"></div>
+    </form>
+  </div>
+  <div class="tof-card">
+    <h2>Your request history</h2>
+    <table class="tof-table">
+      <thead><tr><th>Type</th><th>Dates</th><th>Hours</th><th>Status</th></tr></thead>
+      <tbody id="requestsBody"><tr><td colspan="4" class="tof-muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<script type="module" src="/js/timeoff-employee.js"></script>
+`
+  write(
+    'employee-time-off/employee/index.html',
+    noindexLayout({ title: 'My Time Off | Rain Drains', description: 'Private employee time-off dashboard.', path: '/employee-time-off/employee/', content })
+  )
+}
+
+function timeOffAdminPage() {
+  const content = `
+<div class="tof-wrap">
+  <div class="tof-card" style="display:flex;justify-content:space-between;align-items:center">
+    <h2 style="margin:0">Time Off — Admin</h2>
+    <button class="btn btn-ghost" id="logoutBtn">Log out</button>
+  </div>
+  <div class="tof-error" id="adminError"></div>
+  <div class="tof-card">
+    <h2>Pending requests</h2>
+    <table class="tof-table">
+      <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Hours</th><th></th></tr></thead>
+      <tbody id="pendingBody"><tr><td colspan="5" class="tof-muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="tof-card">
+    <h2>All requests</h2>
+    <table class="tof-table">
+      <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Hours</th><th>Status</th></tr></thead>
+      <tbody id="allBody"></tbody>
+    </table>
+  </div>
+  <div class="tof-card">
+    <h2>Employees</h2>
+    <table class="tof-table">
+      <thead><tr><th>Name</th><th>Hired</th><th>Balances</th><th></th></tr></thead>
+      <tbody id="employeesBody"></tbody>
+    </table>
+  </div>
+  <div class="tof-card">
+    <h2>Add employee</h2>
+    <form id="addEmployeeForm">
+      <div class="tof-grid-2">
+        <div class="tof-field"><label>Username</label><input name="username" required></div>
+        <div class="tof-field"><label>Display name</label><input name="displayName" required></div>
+        <div class="tof-field"><label>Email</label><input name="email" type="email" required></div>
+        <div class="tof-field"><label>Hire date</label><input name="hireDate" type="date" required></div>
+        <div class="tof-field"><label>Starting PTO hours</label><input name="ptoBalanceHours" type="number" value="0"></div>
+        <div class="tof-field"><label>Starting sick hours</label><input name="sickBalanceHours" type="number" value="0"></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Create employee</button>
+      <div class="tof-muted" id="addEmployeeResult" style="margin-top:8px"></div>
+    </form>
+  </div>
+</div>
+<script type="module" src="/js/timeoff-admin.js"></script>
+`
+  write(
+    'employee-time-off/admin/index.html',
+    noindexLayout({ title: 'Time Off Admin | Rain Drains', description: 'Private time-off admin dashboard.', path: '/employee-time-off/admin/', content })
+  )
+}
+
+function timeOffDemoPage() {
+  const content = `
+<div class="tof-wrap">
+  <div class="tof-banner">DEMO MODE — entirely made-up employees and data, stored only in this browser (localStorage). Nothing here is sent to a server, saved permanently, or real in any way. "Emails" below are shown on screen instead of being sent.</div>
+  <div class="tof-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div class="tof-field" style="margin:0"><label for="actorSelect">Acting as</label><select id="actorSelect"></select></div>
+    <button class="btn btn-ghost" id="resetDemoBtn">Reset demo data</button>
+  </div>
+  <div id="demoView"></div>
+  <div class="tof-card">
+    <h2>Simulated emails (demo only — never actually sent)</h2>
+    <div id="emailLog"></div>
+  </div>
+</div>
+<script type="module" src="/js/timeoff-demo.js"></script>
+`
+  write(
+    'employee-time-off/demo/index.html',
+    noindexLayout({ title: 'Time Off Demo | Rain Drains', description: 'Local-only demo of the private employee time-off tool.', path: '/employee-time-off/demo/', content })
+  )
+}
+
 // ---------- Sitemap & robots ----------
 function allPageSlugs() {
   const staticSlugs = ['', 'about-us-1', 'services-1', 'service-areas', 'past-projects', 'faq', 'blog', 'contact-1']
@@ -873,11 +1025,37 @@ function main() {
 
   write('404.html', notFoundPage())
 
+  // Employee time-off (private, unlisted, noindex — see the comment above
+  // these functions' definitions). The real login/employee/admin pages
+  // always build, since they fail closed with a clear banner when no
+  // database is configured; the fake-data demo builds ONLY when
+  // ENABLE_TIMEOFF_DEMO=true is set at build time. That env var must never
+  // be set in the production Vercel project — only (if at all) on this
+  // preview branch's own Vercel project settings, scoped to Preview, so
+  // the demo is structurally absent from any production build regardless
+  // of what later gets merged.
+  timeOffLoginPage()
+  timeOffEmployeePage()
+  timeOffAdminPage()
+  if (process.env.ENABLE_TIMEOFF_DEMO === 'true') {
+    timeOffDemoPage()
+  }
+
   // static assets
   mkdirSync(join(DIST, 'css'), { recursive: true })
   mkdirSync(join(DIST, 'js'), { recursive: true })
+  mkdirSync(join(DIST, 'js/timeoff'), { recursive: true })
   cpSync(join(ROOT, 'src/style.css'), join(DIST, 'css/style.css'))
+  cpSync(join(ROOT, 'src/timeoff.css'), join(DIST, 'css/timeoff.css'))
   cpSync(join(ROOT, 'src/main.js'), join(DIST, 'js/main.js'))
+  cpSync(join(ROOT, 'src/timeoff-client.js'), join(DIST, 'js/timeoff-client.js'))
+  cpSync(join(ROOT, 'src/timeoff-login.js'), join(DIST, 'js/timeoff-login.js'))
+  cpSync(join(ROOT, 'src/timeoff-employee.js'), join(DIST, 'js/timeoff-employee.js'))
+  cpSync(join(ROOT, 'src/timeoff-admin.js'), join(DIST, 'js/timeoff-admin.js'))
+  cpSync(join(ROOT, 'src/timeoff/rules.js'), join(DIST, 'js/timeoff/rules.js'))
+  if (process.env.ENABLE_TIMEOFF_DEMO === 'true') {
+    cpSync(join(ROOT, 'src/timeoff-demo.js'), join(DIST, 'js/timeoff-demo.js'))
+  }
   if (existsSync(join(ROOT, 'src/favicon.svg'))) {
     cpSync(join(ROOT, 'src/favicon.svg'), join(DIST, 'favicon.svg'))
   }

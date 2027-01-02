@@ -1,0 +1,33 @@
+/* Scoped styles for the private employee time-off pages only.
+   Loaded only on those pages, never on the public site, and reuses the
+   site's existing CSS variables (--navy, --green, --border, etc.) from
+   style.css so it visually matches without touching the shared stylesheet. */
+.tof-wrap{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+.tof-banner{background:#fff4dc;border:1px solid #f0c572;color:#6b4c06;border-radius:var(--r-lg);padding:14px 18px;font-weight:700;font-size:14px;margin-bottom:24px}
+.tof-card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:26px;margin-bottom:22px}
+.tof-card h2{font-size:19px;margin-bottom:14px}
+.tof-login-card{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:32px}
+.tof-login-card h1{font-size:22px;margin-bottom:4px}
+.tof-login-card .sub{color:var(--text-muted);font-size:14px;margin-bottom:20px}
+.tof-field{margin-bottom:14px}
+.tof-field label{display:block;font-weight:700;font-size:13.5px;color:var(--navy);margin-bottom:5px}
+.tof-field input,.tof-field select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:15px;font-family:inherit}
+.tof-error{color:#b42318;font-size:13.5px;margin-top:10px;font-weight:600;min-height:1em}
+.tof-balances{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.tof-balance-pill{background:var(--surface,#f4f7fb);border:1px solid var(--border);border-radius:12px;padding:12px 18px;min-width:140px}
+.tof-balance-pill .n{font-size:24px;font-weight:800;color:var(--navy)}
+.tof-balance-pill .l{font-size:12.5px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.tof-table{width:100%;border-collapse:collapse;font-size:14px}
+.tof-table th,.tof-table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}
+.tof-table th{color:var(--text-muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+.tof-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase}
+.tof-badge-pending{background:#fff4dc;color:#6b4c06}
+.tof-badge-approved{background:#e2f6ea;color:#14713f}
+.tof-badge-denied{background:#fde4e1;color:#9a1d11}
+.tof-warn{background:#fff4dc;border:1px solid #f0c572;color:#6b4c06;border-radius:10px;padding:10px 14px;font-size:13.5px;margin-top:10px}
+.tof-row-actions{display:flex;gap:8px}
+.tof-row-actions button{padding:6px 14px;font-size:13px}
+.tof-muted{color:var(--text-muted);font-size:13.5px}
+.tof-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.tof-grid-2{grid-template-columns:1fr}}
+.tof-email-preview{background:#f4f7fb;border:1px dashed var(--border);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:8px;white-space:pre-wrap}
