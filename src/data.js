@@ -1311,7 +1311,7 @@ export const BLOG_POSTS = [
     slug: 'downspout-problems-garage-foundation-erosion',
     title: 'The Downspout Mistake Behind Flooding Garages, Foundation Cracks, and Washed-Out Yards',
     excerpt: 'One poorly routed downspout can cause three different kinds of damage at once: a flooded garage, a cracking foundation, and a washed-out yard. They all trace back to the same fix.',
-    date: '2027-01-01',
+    date: '2026-12-25',
     image: { src: '/img/blog/downspout-extension-camden-county.jpg', alt: 'Multiple downspout lines tied into buried solid pipe on a commercial property in Camden County, NC' },
     faqHeading: 'Downspout & Garage Flooding FAQ',
     faqs: [
