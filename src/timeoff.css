@@ -31,3 +31,25 @@
 .tof-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:620px){.tof-grid-2{grid-template-columns:1fr}}
 .tof-email-preview{background:#f4f7fb;border:1px dashed var(--border);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:8px;white-space:pre-wrap}
+
+/* .btn-ghost is white-on-transparent sitewide (designed for dark hero
+   backgrounds). On these white cards that's invisible, so give it a
+   visible outline here only — this file loads solely on time-off pages. */
+.btn-ghost{background:#fff;color:var(--navy);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface,#f4f7fb)}
+
+.tof-date-range{white-space:nowrap}
+
+/* Below this width the admin/employee tables don't fit (746px of content
+   in a 375px viewport), so collapse each row into a labeled stacked card
+   instead of a horizontally-scrolling table. */
+@media (max-width:700px){
+  .tof-table thead{display:none}
+  .tof-table,.tof-table tbody,.tof-table tr,.tof-table td{display:block;width:100%}
+  .tof-table{border:0}
+  .tof-table tr{border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px;margin-bottom:14px}
+  .tof-table td{border:0;padding:7px 0}
+  .tof-table td[data-label]::before{content:attr(data-label);display:block;font-weight:700;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px}
+  .tof-table td.tof-row-actions{display:flex;flex-direction:column;gap:8px;padding-top:10px}
+  .tof-table td.tof-row-actions .btn{width:100%}
+}

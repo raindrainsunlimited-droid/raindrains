@@ -110,7 +110,7 @@ function renderEmployeeView(employee, { pendingWarnings } = {}) {
       <table class="tof-table"><thead><tr><th>Type</th><th>Dates</th><th>Hours</th><th>Status</th></tr></thead>
       <tbody>${
         reqs
-          .map((r) => `<tr><td>${escapeHtml(r.type.toUpperCase())}</td><td>${r.startDate} – ${r.endDate}</td><td>${r.totalHours}h</td><td><span class="tof-badge tof-badge-${r.status}">${escapeHtml(r.status)}</span></td></tr>`)
+          .map((r) => `<tr><td data-label="Type">${escapeHtml(r.type.toUpperCase())}</td><td data-label="Dates"><span class="tof-date-range">${r.startDate} – ${r.endDate}</span></td><td data-label="Hours">${r.totalHours}h</td><td data-label="Status"><span class="tof-badge tof-badge-${r.status}">${escapeHtml(r.status)}</span></td></tr>`)
           .join('') || `<tr><td colspan="4" class="tof-muted">No requests yet.</td></tr>`
       }</tbody></table>
     </div>
@@ -185,12 +185,12 @@ function renderAdminView() {
                 ? recomputeRequestWarnings({ request: r, employee: r.employee, otherRequestsForEmployee: state.requests.filter((x) => x.employeeId === r.employeeId) })
                 : []
             return `<tr>
-              <td>${escapeHtml(r.employee ? r.employee.displayName : r.employeeId)}</td>
-              <td>${escapeHtml(r.type.toUpperCase())}</td>
-              <td>${r.startDate} – ${r.endDate}</td>
-              <td>${r.totalHours}h</td>
-              <td><span class="tof-badge tof-badge-${r.status}">${escapeHtml(r.status)}</span></td>
-              <td>${warnings.map((w) => `<div class="tof-warn">${escapeHtml(w)}</div>`).join('') || (r.status === 'pending' ? '<span class="tof-muted">None</span>' : '')}</td>
+              <td data-label="Employee">${escapeHtml(r.employee ? r.employee.displayName : r.employeeId)}</td>
+              <td data-label="Type">${escapeHtml(r.type.toUpperCase())}</td>
+              <td data-label="Dates"><span class="tof-date-range">${r.startDate} – ${r.endDate}</span></td>
+              <td data-label="Hours">${r.totalHours}h</td>
+              <td data-label="Status"><span class="tof-badge tof-badge-${r.status}">${escapeHtml(r.status)}</span></td>
+              <td data-label="Flags">${warnings.map((w) => `<div class="tof-warn">${escapeHtml(w)}</div>`).join('') || (r.status === 'pending' ? '<span class="tof-muted">None</span>' : '')}</td>
               <td class="tof-row-actions">${
                 r.status === 'pending'
                   ? `<button class="btn btn-green" data-approve="${r.id}">Approve</button><button class="btn btn-ghost" data-deny="${r.id}">Deny</button>`
@@ -208,14 +208,14 @@ function renderAdminView() {
       <tbody>${state.employees
         .map(
           (e) => `<tr>
-            <td>${escapeHtml(e.displayName)}</td>
-            <td>${e.hireDate}</td>
-            <td>
+            <td data-label="Name">${escapeHtml(e.displayName)}</td>
+            <td data-label="Hired"><span class="tof-date-range">${e.hireDate}</span></td>
+            <td data-label="Balances">
               <div class="tof-muted">PTO: ${e.ptoBalanceHours}h stored / Sick: ${e.sickBalanceHours}h stored</div>
               <form data-demo-balances-for="${e.id}" class="tof-grid-2" style="margin-top:8px">
-                <input type="number" step="0.01" name="ptoBalanceHours" placeholder="PTO hrs" value="${e.ptoBalanceHours}" required>
-                <input type="number" step="0.01" name="sickBalanceHours" placeholder="Sick hrs" value="${e.sickBalanceHours}" required>
-                <input type="date" name="balancesAsOf" value="${e.balancesAsOf}" required title="Last day of the pay period these balances include, not the day you're entering this">
+                <div class="tof-field"><label>PTO hours</label><input type="number" step="0.01" name="ptoBalanceHours" value="${e.ptoBalanceHours}" required></div>
+                <div class="tof-field"><label>Sick hours</label><input type="number" step="0.01" name="sickBalanceHours" value="${e.sickBalanceHours}" required></div>
+                <div class="tof-field"><label>Balances through</label><input type="date" name="balancesAsOf" value="${e.balancesAsOf}" required title="Last day of the pay period these balances include, not the day you're entering this"></div>
                 <button class="btn btn-ghost" type="submit">Save balances</button>
               </form>
             </td>

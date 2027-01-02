@@ -22,11 +22,11 @@ function renderRequests() {
     pending
       .map(
         (r) => `<tr>
-          <td>${employeeName(r.employeeId)}</td>
-          <td>${escapeHtml(r.type.toUpperCase())}</td>
-          <td>${formatDate(r.startDate)} – ${formatDate(r.endDate)}</td>
-          <td>${r.totalHours}h</td>
-          <td>${(r.warnings || []).map((w) => `<div class="tof-warn">${escapeHtml(w)}</div>`).join('') || '<span class="tof-muted">None</span>'}</td>
+          <td data-label="Employee">${employeeName(r.employeeId)}</td>
+          <td data-label="Type">${escapeHtml(r.type.toUpperCase())}</td>
+          <td data-label="Dates"><span class="tof-date-range">${formatDate(r.startDate)} – ${formatDate(r.endDate)}</span></td>
+          <td data-label="Hours">${r.totalHours}h</td>
+          <td data-label="Flags">${(r.warnings || []).map((w) => `<div class="tof-warn">${escapeHtml(w)}</div>`).join('') || '<span class="tof-muted">None</span>'}</td>
           <td class="tof-row-actions">
             <button class="btn btn-green" data-approve="${r.id}">Approve</button>
             <button class="btn btn-ghost" data-deny="${r.id}">Deny</button>
@@ -38,11 +38,11 @@ function renderRequests() {
   allBody.innerHTML = requests
     .map(
       (r) => `<tr>
-        <td>${employeeName(r.employeeId)}</td>
-        <td>${escapeHtml(r.type.toUpperCase())}</td>
-        <td>${formatDate(r.startDate)} – ${formatDate(r.endDate)}</td>
-        <td>${r.totalHours}h</td>
-        <td><span class="${badgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
+        <td data-label="Employee">${employeeName(r.employeeId)}</td>
+        <td data-label="Type">${escapeHtml(r.type.toUpperCase())}</td>
+        <td data-label="Dates"><span class="tof-date-range">${formatDate(r.startDate)} – ${formatDate(r.endDate)}</span></td>
+        <td data-label="Hours">${r.totalHours}h</td>
+        <td data-label="Status"><span class="${badgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
       </tr>`
     )
     .join('')
@@ -67,16 +67,16 @@ function renderEmployees() {
       const ptoAvailable = computeAvailableBalance({ storedBalanceHours: e.ptoBalanceHours, otherRequests: ownRequests, type: 'pto', balancesAsOf: e.balancesAsOf })
       const sickAvailable = computeAvailableBalance({ storedBalanceHours: e.sickBalanceHours, otherRequests: ownRequests, type: 'sick', balancesAsOf: e.balancesAsOf })
       return `<tr>
-        <td>${escapeHtml(e.displayName)}${e.active ? '' : ' <span class="tof-muted">(inactive)</span>'}</td>
-        <td>${formatDate(e.hireDate)}</td>
-        <td>
+        <td data-label="Name">${escapeHtml(e.displayName)}${e.active ? '' : ' <span class="tof-muted">(inactive)</span>'}</td>
+        <td data-label="Hired"><span class="tof-date-range">${formatDate(e.hireDate)}</span></td>
+        <td data-label="Balances">
           <div>PTO: ${ptoAvailable}h avail. / ${e.ptoBalanceHours}h stored</div>
           <div>Sick: ${sickAvailable}h avail. / ${e.sickBalanceHours}h stored</div>
           <form data-balances-for="${e.id}" class="tof-grid-2" style="margin-top:8px">
-            <input type="number" step="0.01" name="ptoBalanceHours" placeholder="PTO hrs" value="${e.ptoBalanceHours}" required>
-            <input type="number" step="0.01" name="sickBalanceHours" placeholder="Sick hrs" value="${e.sickBalanceHours}" required>
-            <input type="date" name="balancesAsOf" value="${String(e.balancesAsOf).slice(0, 10)}" required title="Last day of the pay period these balances include, not the day you're entering this">
-            <input type="date" name="hireDate" value="${String(e.hireDate).slice(0, 10)}" required title="Hire date">
+            <div class="tof-field"><label>PTO hours</label><input type="number" step="0.01" name="ptoBalanceHours" value="${e.ptoBalanceHours}" required></div>
+            <div class="tof-field"><label>Sick hours</label><input type="number" step="0.01" name="sickBalanceHours" value="${e.sickBalanceHours}" required></div>
+            <div class="tof-field"><label>Balances through</label><input type="date" name="balancesAsOf" value="${String(e.balancesAsOf).slice(0, 10)}" required title="Last day of the pay period these balances include, not the day you're entering this"></div>
+            <div class="tof-field"><label>Hire date</label><input type="date" name="hireDate" value="${String(e.hireDate).slice(0, 10)}" required></div>
             <button class="btn btn-ghost" type="submit">Save balances</button>
           </form>
         </td>

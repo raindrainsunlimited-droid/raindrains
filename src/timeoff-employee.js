@@ -50,10 +50,10 @@ function renderRequests() {
   tableBody.innerHTML = myRequests
     .map(
       (r) => `<tr>
-        <td>${escapeHtml(r.type.toUpperCase())}</td>
-        <td>${formatDate(r.startDate)} – ${formatDate(r.endDate)}</td>
-        <td>${r.totalHours}h</td>
-        <td><span class="${badgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
+        <td data-label="Type">${escapeHtml(r.type.toUpperCase())}</td>
+        <td data-label="Dates"><span class="tof-date-range">${formatDate(r.startDate)} – ${formatDate(r.endDate)}</span></td>
+        <td data-label="Hours">${r.totalHours}h</td>
+        <td data-label="Status"><span class="${badgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
       </tr>`
     )
     .join('') || `<tr><td colspan="4" class="tof-muted">No requests yet.</td></tr>`
