@@ -1307,6 +1307,47 @@ export const BLOG_POSTS = [
       <p>We walk the property, look at where and how water is actually collecting, and check both the surface pitch and the soil conditions before recommending anything. That diagnosis is part of every <a class="inline-link" href="/contact-1/">free on-site estimate</a> we do, not an upsell added after the fact.</p>
     `,
   },
+  {
+    slug: 'downspout-problems-garage-foundation-erosion',
+    title: 'The Downspout Mistake Behind Flooding Garages, Foundation Cracks, and Washed-Out Yards',
+    excerpt: 'One poorly routed downspout can cause three different kinds of damage at once: a flooded garage, a cracking foundation, and a washed-out yard. They all trace back to the same fix.',
+    date: '2027-01-01',
+    image: { src: '/img/blog/downspout-extension-camden-county.jpg', alt: 'Multiple downspout lines tied into buried solid pipe on a commercial property in Camden County, NC' },
+    faqHeading: 'Downspout & Garage Flooding FAQ',
+    faqs: [
+      { q: 'My garage only floods sometimes, not every storm. Does that still point to downspouts?', a: 'Yes, that’s actually a telling pattern. A downspout discharging right at the garage usually only overflows into the slab during heavier or longer storms, when the ground right next to the foundation gets saturated faster than it can absorb. Lighter rain can soak in without incident, which is why some owners go years assuming it’s not a real problem.' },
+      { q: 'Can I just add a splash block or a longer flexible extension instead of burying a line?', a: 'That’s usually a short-term patch at best. A splash block or flexible corrugated tube only pushes water a few feet at most, and still lets it sink into the same loosened backfill soil right next to your garage slab. A buried, solid-pipe extension carries it to an actual discharge point instead of just relocating the puddle a few feet over.' },
+      { q: 'What if I fix the downspout and my garage still floods?', a: 'That means something else is also contributing, most often a high water table or a low spot in the driveway apron channeling surface water toward the threshold. We check for both during the free estimate, since fixing only the downspout when a second cause is also present will leave you with a smaller, but still real, flooding problem.' },
+      { q: 'Can a downspout really cause foundation cracking, or is that an exaggeration?', a: 'It’s a real, well-documented mechanism, not an exaggeration. Roof water discharged right next to a foundation saturates the backfill soil around the footings, and that saturation creates hydrostatic pressure against the foundation wall. Over years, repeated saturation and drying cycles can contribute to settlement and cracking. It’s rarely the only factor at play, but it’s one of the most common ones, and one of the easiest to fix.' },
+    ],
+    body: `
+      <p>A single downspout dumping roof water a foot or two from your house can cause three completely different problems at once: a garage that floods every storm, a foundation that’s slowly settling and cracking, and a yard that washes out a little more every time it rains. All three trace back to the same fix.</p>
+
+      <h2>Why the Garage Floods First</h2>
+      <p>A garage slab usually sits closer to grade than the rest of your house, with less of a foundation footing and barrier protecting it. That makes it the first place water shows up when something nearby isn’t draining correctly, often long before you’d ever notice an issue at the main house.</p>
+
+      <h2>The Usual Culprit: A Downspout With Nowhere to Go</h2>
+      <p>Garages often have their own short section of roof with a single downspout tucked at the corner, discharging straight onto the ground a foot or two from the slab. During a heavy or long storm, that water has nowhere to go but down, straight into the soil right next to the one part of the house with the thinnest protection against it.</p>
+
+      <h2>The Same Water Working Against Your Foundation</h2>
+      <p>That same downspout is doing more than flooding the garage. Thousands of gallons discharged right next to your footings during a single storm saturate the backfill soil around them, and that saturation creates hydrostatic pressure against the foundation wall. Repeated soaking and drying cycles over years are a well-documented contributor to foundation settlement and cracking in walls and slabs. It’s rarely the only factor behind a cracking foundation, but it’s one of the most common ones, and one of the easiest to rule out.</p>
+
+      <h2>And the Yard Erosion That Comes With It</h2>
+      <p>The same concentrated discharge point that floods a garage and saturates a footing is also carving channels in your turf and washing out mulch beds and landscaping near the foundation, a little more with every storm.</p>
+
+      <h2>Why a Splash Block Doesn’t Solve Any of It</h2>
+      <p>A splash block, or a flexible corrugated extension, only pushes water a few feet away at best. It still lands in the same loosened backfill soil that surrounds your slab and footings, so the water just sinks down in roughly the same spot. It looks like a fix. It isn’t one.</p>
+
+      <img src="/img/blog/downspout-extension-camden-county.jpg" alt="Multiple downspout lines tied into buried solid pipe on a commercial property in Camden County, NC" style="width:100%;border-radius:12px;margin:24px 0">
+      <p style="color:var(--text-muted);font-size:13.5px;margin-top:-12px">Downspout extensions tied into solid underground pipe on a commercial property in Camden County, NC.</p>
+
+      <h2>The Fix: A Buried Line to a Real Discharge Point</h2>
+      <p>A proper <a class="inline-link" href="/downspout-extensions-1/">downspout extension</a> solves this by carrying that roof water underground, in solid, smooth-wall pipe, away from the garage and foundation entirely, typically a minimum of 30 feet, to a real discharge point like a pop-up emitter or a curb cut. That’s a different approach from just relocating the puddle a few feet away. It removes the water from the area completely.</p>
+
+      <h2>When It’s Not Just the Downspout</h2>
+      <p>Sometimes a downspout fix solves the whole problem on its own. Other times, it’s one of two or three things working together: a high water table saturating the soil against the slab, or a low point in the driveway apron channeling surface water toward the threshold. A <a class="inline-link" href="/french-drain/">French drain</a> or <a class="inline-link" href="/outdoor-sump-pumps-1/">outdoor sump pump</a> may be needed alongside the downspout fix in those cases. We check for all of it during your <a class="inline-link" href="/contact-1/">free on-site estimate</a>, rather than assuming it’s only the downspout.</p>
+    `,
+  },
 ]
 
 export const FAQS = [
