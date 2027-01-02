@@ -10,6 +10,10 @@ form.addEventListener('submit', async (e) => {
   const password = form.password.value
   try {
     const data = await apiFetch('/api/auth/login', { method: 'POST', body: { username, password } })
+    if (data.mustChangePassword) {
+      window.location.href = '/employee-time-off/change-password/'
+      return
+    }
     window.location.href = data.role === 'admin' ? '/employee-time-off/admin/' : '/employee-time-off/employee/'
   } catch (err) {
     if (err.status === 503) {

@@ -1,4 +1,4 @@
-import { apiFetch, formatDate, badgeClass } from './timeoff-client.js'
+import { apiFetch, formatDate, badgeClass, escapeHtml } from './timeoff-client.js'
 import { computeAvailableBalance } from './timeoff/rules.js'
 
 const pendingBody = document.getElementById('pendingBody')
@@ -13,7 +13,7 @@ let requests = []
 
 function employeeName(id) {
   const e = employees.find((e) => e.id === id)
-  return e ? e.display_name : id
+  return escapeHtml(e ? e.displayName : id)
 }
 
 function renderRequests() {
@@ -22,26 +22,27 @@ function renderRequests() {
     pending
       .map(
         (r) => `<tr>
-          <td>${employeeName(r.employee_id)}</td>
-          <td>${r.type.toUpperCase()}</td>
-          <td>${formatDate(r.start_date)} – ${formatDate(r.end_date)}</td>
-          <td>${r.total_hours}h</td>
+          <td>${employeeName(r.employeeId)}</td>
+          <td>${escapeHtml(r.type.toUpperCase())}</td>
+          <td>${formatDate(r.startDate)} – ${formatDate(r.endDate)}</td>
+          <td>${r.totalHours}h</td>
+          <td>${(r.warnings || []).map((w) => `<div class="tof-warn">${escapeHtml(w)}</div>`).join('') || '<span class="tof-muted">None</span>'}</td>
           <td class="tof-row-actions">
             <button class="btn btn-green" data-approve="${r.id}">Approve</button>
             <button class="btn btn-ghost" data-deny="${r.id}">Deny</button>
           </td>
         </tr>`
       )
-      .join('') || `<tr><td colspan="5" class="tof-muted">No pending requests.</td></tr>`
+      .join('') || `<tr><td colspan="6" class="tof-muted">No pending requests.</td></tr>`
 
   allBody.innerHTML = requests
     .map(
       (r) => `<tr>
-        <td>${employeeName(r.employee_id)}</td>
-        <td>${r.type.toUpperCase()}</td>
-        <td>${formatDate(r.start_date)} – ${formatDate(r.end_date)}</td>
-        <td>${r.total_hours}h</td>
-        <td><span class="${badgeClass(r.status)}">${r.status}</span></td>
+        <td>${employeeName(r.employeeId)}</td>
+        <td>${escapeHtml(r.type.toUpperCase())}</td>
+        <td>${formatDate(r.startDate)} – ${formatDate(r.endDate)}</td>
+        <td>${r.totalHours}h</td>
+        <td><span class="${badgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
       </tr>`
     )
     .join('')
@@ -62,32 +63,26 @@ async function decide(requestId, decision) {
 function renderEmployees() {
   employeesBody.innerHTML = employees
     .map((e) => {
-      const ptoAvailable = computeAvailableBalance({
-        storedBalanceHours: e.pto_balance_hours,
-        otherRequests: requests.filter((r) => r.employee_id === e.id).map((r) => ({ type: r.type, status: r.status, totalHours: r.total_hours })),
-        type: 'pto',
-      })
-      const sickAvailable = computeAvailableBalance({
-        storedBalanceHours: e.sick_balance_hours,
-        otherRequests: requests.filter((r) => r.employee_id === e.id).map((r) => ({ type: r.type, status: r.status, totalHours: r.total_hours })),
-        type: 'sick',
-      })
+      const ownRequests = requests.filter((r) => r.employeeId === e.id)
+      const ptoAvailable = computeAvailableBalance({ storedBalanceHours: e.ptoBalanceHours, otherRequests: ownRequests, type: 'pto', balancesAsOf: e.balancesAsOf })
+      const sickAvailable = computeAvailableBalance({ storedBalanceHours: e.sickBalanceHours, otherRequests: ownRequests, type: 'sick', balancesAsOf: e.balancesAsOf })
       return `<tr>
-        <td>${e.display_name}${e.active ? '' : ' <span class="tof-muted">(inactive)</span>'}</td>
-        <td>${formatDate(e.hire_date)}</td>
+        <td>${escapeHtml(e.displayName)}${e.active ? '' : ' <span class="tof-muted">(inactive)</span>'}</td>
+        <td>${formatDate(e.hireDate)}</td>
         <td>
-          <div>PTO: ${ptoAvailable}h avail. / ${e.pto_balance_hours}h stored</div>
-          <div>Sick: ${sickAvailable}h avail. / ${e.sick_balance_hours}h stored</div>
+          <div>PTO: ${ptoAvailable}h avail. / ${e.ptoBalanceHours}h stored</div>
+          <div>Sick: ${sickAvailable}h avail. / ${e.sickBalanceHours}h stored</div>
           <form data-balances-for="${e.id}" class="tof-grid-2" style="margin-top:8px">
-            <input type="number" name="ptoBalanceHours" placeholder="PTO hrs" value="${e.pto_balance_hours}" required>
-            <input type="number" name="sickBalanceHours" placeholder="Sick hrs" value="${e.sick_balance_hours}" required>
-            <input type="date" name="balancesAsOf" value="${String(e.balances_as_of).slice(0, 10)}" required>
+            <input type="number" step="0.01" name="ptoBalanceHours" placeholder="PTO hrs" value="${e.ptoBalanceHours}" required>
+            <input type="number" step="0.01" name="sickBalanceHours" placeholder="Sick hrs" value="${e.sickBalanceHours}" required>
+            <input type="date" name="balancesAsOf" value="${String(e.balancesAsOf).slice(0, 10)}" required>
+            <input type="date" name="hireDate" value="${String(e.hireDate).slice(0, 10)}" required title="Hire date">
             <button class="btn btn-ghost" type="submit">Save balances</button>
           </form>
         </td>
         <td class="tof-row-actions">
           <button class="btn btn-ghost" data-reset="${e.id}">Reset password</button>
-          ${e.active ? `<button class="btn btn-ghost" data-deactivate="${e.id}">Deactivate</button>` : ''}
+          ${e.active ? `<button class="btn btn-ghost" data-deactivate="${e.id}">Deactivate</button>` : `<button class="btn btn-ghost" data-reactivate="${e.id}">Reactivate</button>`}
         </td>
       </tr>`
     })
@@ -96,12 +91,18 @@ function renderEmployees() {
   employeesBody.querySelectorAll('[data-reset]').forEach((btn) =>
     btn.addEventListener('click', async () => {
       const result = await apiFetch('/api/admin/employees', { method: 'POST', body: { action: 'reset-password', employeeId: btn.dataset.reset } })
-      alert(`New temporary password: ${result.temporaryPassword}\n\nShare this with the employee directly (not by email).`)
+      alert(`New temporary password: ${result.temporaryPassword}\n\nShare this with the employee directly (not by email). They'll be required to set their own password at next sign-in.`)
     })
   )
   employeesBody.querySelectorAll('[data-deactivate]').forEach((btn) =>
     btn.addEventListener('click', async () => {
       await apiFetch('/api/admin/employees', { method: 'POST', body: { action: 'deactivate', employeeId: btn.dataset.deactivate } })
+      await loadEmployees()
+    })
+  )
+  employeesBody.querySelectorAll('[data-reactivate]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      await apiFetch('/api/admin/employees', { method: 'POST', body: { action: 'reactivate', employeeId: btn.dataset.reactivate } })
       await loadEmployees()
     })
   )
@@ -116,6 +117,7 @@ function renderEmployees() {
           ptoBalanceHours: Number(formEl.ptoBalanceHours.value),
           sickBalanceHours: Number(formEl.sickBalanceHours.value),
           balancesAsOf: formEl.balancesAsOf.value,
+          hireDate: formEl.hireDate.value,
         },
       })
       await loadEmployees()
@@ -154,7 +156,7 @@ addEmployeeForm.addEventListener('submit', async (e) => {
         balancesAsOf: addEmployeeForm.hireDate.value,
       },
     })
-    addEmployeeResult.textContent = `Created. Temporary password: ${result.temporaryPassword} (share this directly, not by email).`
+    addEmployeeResult.textContent = `Created. Temporary password: ${result.temporaryPassword} (share this directly, not by email). They'll be required to set their own password at next sign-in.`
     addEmployeeForm.reset()
     await loadEmployees()
   } catch (err) {
@@ -174,6 +176,10 @@ async function init() {
   } catch (err) {
     if (err.status === 401) {
       window.location.href = '/employee-time-off/'
+      return
+    }
+    if (err.status === 403 && err.data && err.data.error === 'must_change_password') {
+      window.location.href = '/employee-time-off/change-password/'
       return
     }
     if (err.status === 503) {

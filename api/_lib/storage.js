@@ -8,21 +8,79 @@
 // than silently using a fake store, so there is no code path that could
 // accidentally ship an insecure in-memory "database" to production.
 //
-// `pg` is NOT currently in package.json (adding an unused/untested native
-// dependency risked breaking `npm install` / the static site's postinstall
-// build on this branch). Before going live, run `npm install pg` and wire
-// DATABASE_URL to a real Postgres instance (Vercel Postgres or Neon both
-// work without code changes here, since they speak standard Postgres).
+// `pg` IS now a real dependency (see package.json) and db/schema.sql has
+// the exact schema to create before going live. Vercel Postgres and Neon
+// both work unmodified, since they speak standard Postgres.
 //
-// Expected schema (create these before going live):
-//   employees(id, username, password_hash, display_name, email, role,
-//             hire_date, pto_balance_hours, sick_balance_hours,
-//             balances_as_of, active, created_at)
-//   requests(id, employee_id, type, start_date, end_date, hours_per_day,
-//            total_hours, status, created_at, decided_at, decided_by)
-//   login_attempts(id, username, succeeded, ip, created_at)
+// Every row returned by this file is normalized to camelCase field names
+// (matching what rules.js and every /api handler expect) with dates as
+// plain yyyy-mm-dd strings and numeric columns as real JS numbers - never
+// the raw snake_case / pg-driver-native shapes. Do the normalization HERE,
+// once, rather than in every call site.
 
 import { isStorageConfigured, NotConfiguredError } from './config.js'
+
+let pgTypesPatched = false
+
+function toNumber(value) {
+  if (value === null || value === undefined) return value
+  return typeof value === 'string' ? Number(value) : value
+}
+
+function toIsoDateString(value) {
+  if (value === null || value === undefined) return value
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  return String(value).slice(0, 10)
+}
+
+// created_at/decided_at are TIMESTAMPTZ columns, which node-postgres parses
+// into JS Date objects by default (unlike DATE, which we override to stay
+// a plain string — see getStorage() below). Normalize those to full ISO
+// timestamp strings too, so nothing downstream ever calls String(date) or
+// date.slice() on an actual Date object and silently gets garbage (e.g.
+// "Thu Jan 02 2027...") instead of an ISO string.
+function toIsoTimestampString(value) {
+  if (value === null || value === undefined) return value
+  if (value instanceof Date) return value.toISOString()
+  return value
+}
+
+function normalizeEmployeeRow(row) {
+  if (!row) return row
+  return {
+    id: row.id,
+    username: row.username,
+    passwordHash: row.password_hash,
+    displayName: row.display_name,
+    email: row.email,
+    role: row.role,
+    hireDate: toIsoDateString(row.hire_date),
+    ptoBalanceHours: toNumber(row.pto_balance_hours),
+    sickBalanceHours: toNumber(row.sick_balance_hours),
+    balancesAsOf: toIsoDateString(row.balances_as_of),
+    active: row.active,
+    mustChangePassword: row.must_change_password,
+    sessionVersion: toNumber(row.session_version) ?? 0,
+    createdAt: toIsoTimestampString(row.created_at),
+  }
+}
+
+function normalizeRequestRow(row) {
+  if (!row) return row
+  return {
+    id: row.id,
+    employeeId: row.employee_id,
+    type: row.type,
+    startDate: toIsoDateString(row.start_date),
+    endDate: toIsoDateString(row.end_date),
+    hoursPerDay: toNumber(row.hours_per_day),
+    totalHours: toNumber(row.total_hours),
+    status: row.status,
+    createdAt: toIsoTimestampString(row.created_at),
+    decidedAt: toIsoTimestampString(row.decided_at),
+    decidedBy: row.decided_by,
+  }
+}
 
 class PostgresStorage {
   constructor(pool) {
@@ -31,40 +89,51 @@ class PostgresStorage {
 
   async getEmployeeByUsername(username) {
     const { rows } = await this.pool.query('SELECT * FROM employees WHERE username = $1 AND active = true', [username])
-    return rows[0] || null
+    return normalizeEmployeeRow(rows[0])
   }
 
   async getEmployeeById(id) {
     const { rows } = await this.pool.query('SELECT * FROM employees WHERE id = $1', [id])
-    return rows[0] || null
+    return normalizeEmployeeRow(rows[0])
   }
 
   async listEmployees() {
     const { rows } = await this.pool.query('SELECT * FROM employees ORDER BY display_name')
-    return rows
+    return rows.map(normalizeEmployeeRow)
   }
 
   async createEmployee(employee) {
     const { rows } = await this.pool.query(
-      `INSERT INTO employees (username, password_hash, display_name, email, role, hire_date, pto_balance_hours, sick_balance_hours, balances_as_of, active)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,true) RETURNING *`,
+      `INSERT INTO employees (username, password_hash, display_name, email, role, hire_date, pto_balance_hours, sick_balance_hours, balances_as_of, active, must_change_password, session_version)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,true,true,0) RETURNING *`,
       [employee.username, employee.passwordHash, employee.displayName, employee.email, employee.role, employee.hireDate, employee.ptoBalanceHours, employee.sickBalanceHours, employee.balancesAsOf]
     )
-    return rows[0]
+    return normalizeEmployeeRow(rows[0])
   }
 
   async setEmployeeActive(id, active) {
     await this.pool.query('UPDATE employees SET active = $2 WHERE id = $1', [id, active])
   }
 
-  async setEmployeePasswordHash(id, passwordHash) {
-    await this.pool.query('UPDATE employees SET password_hash = $2 WHERE id = $1', [id, passwordHash])
+  // Always bumps session_version, so ANY password hash change - an admin
+  // reset or a self-service change - immediately invalidates every other
+  // signed session cookie already issued for this employee, not just the
+  // one making the request.
+  async setEmployeePasswordHash(id, passwordHash, { mustChangePassword = true } = {}) {
+    const { rows } = await this.pool.query(
+      'UPDATE employees SET password_hash = $2, must_change_password = $3, session_version = session_version + 1 WHERE id = $1 RETURNING *',
+      [id, passwordHash, mustChangePassword]
+    )
+    return normalizeEmployeeRow(rows[0])
   }
 
+  // hireDate is COALESCEd rather than overwritten outright, so a caller
+  // (e.g. the balances-save form, which doesn't always send it) can never
+  // accidentally blank out an employee's hire date just by omitting it.
   async setEmployeeBalances(id, { ptoBalanceHours, sickBalanceHours, balancesAsOf, hireDate }) {
     await this.pool.query(
-      'UPDATE employees SET pto_balance_hours = $2, sick_balance_hours = $3, balances_as_of = $4, hire_date = $5 WHERE id = $1',
-      [id, ptoBalanceHours, sickBalanceHours, balancesAsOf, hireDate]
+      'UPDATE employees SET pto_balance_hours = $2, sick_balance_hours = $3, balances_as_of = $4, hire_date = COALESCE($5, hire_date) WHERE id = $1',
+      [id, ptoBalanceHours, sickBalanceHours, balancesAsOf, hireDate ?? null]
     )
   }
 
@@ -74,17 +143,17 @@ class PostgresStorage {
        VALUES ($1,$2,$3,$4,$5,$6,'pending') RETURNING *`,
       [request.employeeId, request.type, request.startDate, request.endDate, request.hoursPerDay, request.totalHours]
     )
-    return rows[0]
+    return normalizeRequestRow(rows[0])
   }
 
   async listRequestsForEmployee(employeeId) {
     const { rows } = await this.pool.query('SELECT * FROM requests WHERE employee_id = $1 ORDER BY created_at DESC', [employeeId])
-    return rows
+    return rows.map(normalizeRequestRow)
   }
 
   async listAllRequests() {
     const { rows } = await this.pool.query('SELECT * FROM requests ORDER BY created_at DESC')
-    return rows
+    return rows.map(normalizeRequestRow)
   }
 
   async decideRequest(id, { status, decidedBy }) {
@@ -92,7 +161,7 @@ class PostgresStorage {
       "UPDATE requests SET status = $2, decided_at = now(), decided_by = $3 WHERE id = $1 AND status = 'pending' RETURNING *",
       [id, status, decidedBy]
     )
-    return rows[0] || null
+    return normalizeRequestRow(rows[0]) || null
   }
 
   async recordLoginAttempt({ username, succeeded, ip }) {
@@ -111,7 +180,13 @@ class PostgresStorage {
 
 let cachedPool = null
 
-export async function getStorage() {
+// `poolOverride` exists ONLY so tests can inject a PGlite (in-memory
+// Postgres) instance in place of a real `pg` Pool - see
+// scripts/test-timeoff-db-integration.mjs. Production code never passes
+// this; every real caller in /api calls getStorage() with no arguments.
+export async function getStorage(poolOverride) {
+  if (poolOverride) return new PostgresStorage(poolOverride)
+
   if (!isStorageConfigured()) throw new NotConfiguredError(['DATABASE_URL'])
   if (!cachedPool) {
     let pg
@@ -120,8 +195,26 @@ export async function getStorage() {
     } catch {
       throw new Error("The 'pg' package is not installed yet. Run `npm install pg` before DATABASE_URL can be used.")
     }
-    const { Pool } = pg.default ?? pg
-    cachedPool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } })
+    const pgModule = pg.default ?? pg
+    if (!pgTypesPatched) {
+      // DATE columns (OID 1082): return the raw 'yyyy-mm-dd' string instead
+      // of letting node-postgres parse it into a JS Date. A Date object
+      // here is what previously crashed validateRequest() with "Invalid
+      // time value" once it hit a template-literal date parse downstream.
+      pgModule.types.setTypeParser(1082, (val) => val)
+      pgTypesPatched = true
+    }
+    const { Pool } = pgModule
+    cachedPool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      // Verify the server's certificate properly. Most managed Postgres
+      // (Vercel Postgres, Neon) present certs chained to a public CA that
+      // Node's default trust store already verifies; DATABASE_SSL_CA is an
+      // optional escape hatch (a CA cert string) for a provider that needs
+      // one. Never set rejectUnauthorized:false - that skips verifying the
+      // server's identity entirely.
+      ssl: process.env.DATABASE_SSL_CA ? { rejectUnauthorized: true, ca: process.env.DATABASE_SSL_CA } : { rejectUnauthorized: true },
+    })
   }
   return new PostgresStorage(cachedPool)
 }

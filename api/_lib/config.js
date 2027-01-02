@@ -13,6 +13,14 @@ export const REQUIRED_ENV = {
   FROM_EMAIL: 'The "from" address the notification emails are sent as (must be a domain verified with Resend).',
 }
 
+// Optional, NOT required. Only set this if your Postgres provider's
+// certificate isn't already verifiable against Node's default trust store
+// (Vercel Postgres and Neon both normally are). A PEM-encoded CA
+// certificate string to verify the database's TLS connection against.
+export const OPTIONAL_ENV = {
+  DATABASE_SSL_CA: "A PEM-encoded CA certificate, only needed if your Postgres provider's certificate isn't already covered by Node's default trust store.",
+}
+
 export function isStorageConfigured() {
   return Boolean(process.env.DATABASE_URL)
 }

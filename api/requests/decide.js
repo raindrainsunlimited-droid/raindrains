@@ -1,5 +1,5 @@
 import { getStorage } from '../_lib/storage.js'
-import { requireRole, assertCsrf } from '../_lib/auth.js'
+import { requireActiveSession } from '../_lib/auth.js'
 import { withErrorHandling, sendJson } from '../_lib/http.js'
 
 export default withErrorHandling(async (req, res) => {
@@ -7,25 +7,23 @@ export default withErrorHandling(async (req, res) => {
 
   // Approving/denying ALWAYS requires a logged-in admin session — there is
   // no email-link shortcut that could bypass this check.
-  const session = requireRole(req, 'admin')
-  assertCsrf(req)
+  const { session, storage } = await requireActiveSession(req, getStorage, 'admin', { csrf: true })
 
   const { requestId, decision } = req.body || {}
   if (!['approved', 'denied'].includes(decision)) return sendJson(res, 400, { error: 'invalid_decision' })
 
-  const storage = await getStorage()
   const updated = await storage.decideRequest(requestId, { status: decision, decidedBy: session.subjectId })
   if (!updated) return sendJson(res, 404, { error: 'request_not_found_or_already_decided' })
 
   try {
-    const employee = await storage.getEmployeeById(updated.employee_id)
+    const employee = await storage.getEmployeeById(updated.employeeId)
     const { sendDecisionNotification } = await import('../_lib/email.js')
     await sendDecisionNotification({
       employeeEmail: employee.email,
-      employeeName: employee.display_name,
+      employeeName: employee.displayName,
       type: updated.type,
-      startDate: updated.start_date,
-      endDate: updated.end_date,
+      startDate: updated.startDate,
+      endDate: updated.endDate,
       status: decision,
     })
   } catch (err) {

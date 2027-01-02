@@ -20,11 +20,12 @@ async function sendViaResend({ to, subject, text }) {
   }
 }
 
-export async function sendNewRequestNotification({ employeeName, type, startDate, endDate, totalHours }) {
+export async function sendNewRequestNotification({ employeeName, type, startDate, endDate, totalHours, warnings }) {
+  const warningsText = warnings && warnings.length ? `\n\nFlags:\n${warnings.map((w) => `- ${w}`).join('\n')}` : ''
   await sendViaResend({
     to: process.env.ADMIN_NOTIFY_EMAIL,
     subject: `New ${type.toUpperCase()} request from ${employeeName}`,
-    text: `${employeeName} requested ${type.toUpperCase()} leave from ${startDate} to ${endDate} (${totalHours} hours total).\n\nLog in to the time-off admin page to approve or deny it.`,
+    text: `${employeeName} requested ${type.toUpperCase()} leave from ${startDate} to ${endDate} (${totalHours} hours total).${warningsText}\n\nLog in to the time-off admin page to approve or deny it.`,
   })
 }
 

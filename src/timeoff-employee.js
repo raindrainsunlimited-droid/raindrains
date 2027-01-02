@@ -1,4 +1,4 @@
-import { apiFetch, formatDate, badgeClass } from './timeoff-client.js'
+import { apiFetch, formatDate, badgeClass, escapeHtml } from './timeoff-client.js'
 import { computeAvailableBalance } from './timeoff/rules.js'
 
 const balancesEl = document.getElementById('balances')
@@ -28,19 +28,21 @@ updateHoursOptions()
 
 function renderBalances() {
   const ptoAvailable = computeAvailableBalance({
-    storedBalanceHours: me.pto_balance_hours,
-    otherRequests: myRequests.map((r) => ({ type: r.type, status: r.status, totalHours: r.total_hours })),
+    storedBalanceHours: me.ptoBalanceHours,
+    otherRequests: myRequests,
     type: 'pto',
+    balancesAsOf: me.balancesAsOf,
   })
   const sickAvailable = computeAvailableBalance({
-    storedBalanceHours: me.sick_balance_hours,
-    otherRequests: myRequests.map((r) => ({ type: r.type, status: r.status, totalHours: r.total_hours })),
+    storedBalanceHours: me.sickBalanceHours,
+    otherRequests: myRequests,
     type: 'sick',
+    balancesAsOf: me.balancesAsOf,
   })
   balancesEl.innerHTML = `
     <div class="tof-balance-pill"><div class="n">${ptoAvailable}h</div><div class="l">PTO available</div></div>
     <div class="tof-balance-pill"><div class="n">${sickAvailable}h</div><div class="l">Sick available</div></div>
-    <div class="tof-muted" style="align-self:center">Balances as of ${formatDate(me.balances_as_of)}. Updated by Bryson by hand after each payroll.</div>
+    <div class="tof-muted" style="align-self:center">Balances as of ${formatDate(me.balancesAsOf)}. Updated by Bryson by hand after each payroll.</div>
   `
 }
 
@@ -48,10 +50,10 @@ function renderRequests() {
   tableBody.innerHTML = myRequests
     .map(
       (r) => `<tr>
-        <td>${r.type.toUpperCase()}</td>
-        <td>${formatDate(r.start_date)} – ${formatDate(r.end_date)}</td>
-        <td>${r.total_hours}h</td>
-        <td><span class="${badgeClass(r.status)}">${r.status}</span></td>
+        <td>${escapeHtml(r.type.toUpperCase())}</td>
+        <td>${formatDate(r.startDate)} – ${formatDate(r.endDate)}</td>
+        <td>${r.totalHours}h</td>
+        <td><span class="${badgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
       </tr>`
     )
     .join('') || `<tr><td colspan="4" class="tof-muted">No requests yet.</td></tr>`
@@ -62,12 +64,16 @@ async function load() {
     const [meRes, reqRes] = await Promise.all([apiFetch('/api/me'), apiFetch('/api/requests/list')])
     me = meRes.me
     myRequests = reqRes.requests
-    document.getElementById('welcome').textContent = `Welcome, ${me.display_name}`
+    document.getElementById('welcome').textContent = `Welcome, ${me.displayName}`
     renderBalances()
     renderRequests()
   } catch (err) {
     if (err.status === 401) {
       window.location.href = '/employee-time-off/'
+      return
+    }
+    if (err.status === 403 && err.data && err.data.error === 'must_change_password') {
+      window.location.href = '/employee-time-off/change-password/'
       return
     }
     document.getElementById('welcome').textContent = 'Could not load your data.'
@@ -91,7 +97,7 @@ form.addEventListener('submit', async (e) => {
   try {
     const result = await apiFetch('/api/requests/create', { method: 'POST', body: { type, startDate, endDate, hoursPerDay } })
     if (result.warnings && result.warnings.length) {
-      warningsEl.innerHTML = result.warnings.map((w) => `<div class="tof-warn">${w}</div>`).join('')
+      warningsEl.innerHTML = result.warnings.map((w) => `<div class="tof-warn">${escapeHtml(w)}</div>`).join('')
     }
     form.reset()
     updateHoursOptions()

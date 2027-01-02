@@ -54,6 +54,8 @@ const { default: listRequests } = await import('../api/requests/list.js')
 const { default: decide } = await import('../api/requests/decide.js')
 const { default: employees } = await import('../api/admin/employees.js')
 const { default: balances } = await import('../api/admin/balances.js')
+const { default: changePassword } = await import('../api/auth/change-password.js')
+const { default: me } = await import('../api/me.js')
 
 // --- login: no DATABASE_URL -> 503 not_configured, not a 500 crash ---
 {
@@ -137,6 +139,20 @@ const sessionCookieHeader = createSessionCookie({ subjectId: 'emp-1', role: 'emp
   })
   await createRequest(req, res)
   check('create-request with valid session but missing CSRF token returns 403 (not 503/500)', res.statusCode === 403)
+}
+
+// --- me / change-password: no session -> 401, same as every other
+//     protected endpoint (no DB configured here, so this also re-confirms
+//     the cheap cookie check runs before any DB-dependent call) ---
+{
+  const { req, res } = mockReqRes({ method: 'GET' })
+  await me(req, res)
+  check('me with no session returns 401', res.statusCode === 401)
+}
+{
+  const { req, res } = mockReqRes({ method: 'POST', body: { newPassword: 'a-new-password-1' } })
+  await changePassword(req, res)
+  check('change-password with no session returns 401', res.statusCode === 401)
 }
 
 console.log(`\n${pass} passed, ${fail} failed`)

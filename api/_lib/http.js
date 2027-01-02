@@ -22,7 +22,7 @@ export function withErrorHandling(handler) {
         sendJson(res, 500, { error: 'server_error', message: 'Something went wrong.' })
         return
       }
-      sendJson(res, statusCode, { error: 'request_error', message: err.message })
+      sendJson(res, statusCode, { error: err.code || 'request_error', message: err.message })
     }
   }
 }

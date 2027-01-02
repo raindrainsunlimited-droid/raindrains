@@ -36,3 +36,12 @@ export function formatDate(iso) {
 export function badgeClass(status) {
   return `tof-badge tof-badge-${status}`
 }
+
+// Escapes any server-provided string (display names, email log text, etc.)
+// before it's interpolated into innerHTML. Every string value that
+// ultimately came from user input (an employee's own display name, set by
+// an admin, but still not something to trust blindly) must go through
+// this, even where it currently looks harmless.
+export function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+}

@@ -812,7 +812,25 @@ function noindexLayout(opts) {
     .replace('</head>', '<meta name="robots" content="noindex, nofollow">\n<link rel="stylesheet" href="/css/timeoff.css">\n</head>')
 }
 
+// The fake-data demo is meant for internal review/testing, never
+// production: it's built when ENABLE_TIMEOFF_DEMO=true is set (intended
+// for this branch's own Preview environment only), and Vercel Preview
+// deployments also always get it regardless of that flag, so a reviewer on
+// a PR preview can always click into it. VERCEL_ENV is a value Vercel sets
+// automatically on every deploy ('production', 'preview', or unset for a
+// local `npm run build`) - it's not something this repo or its env vars
+// control, so Production can never accidentally get the demo just because
+// ENABLE_TIMEOFF_DEMO was left set somewhere.
+function shouldBuildDemo() {
+  if (process.env.VERCEL_ENV === 'production') return false
+  if (process.env.VERCEL_ENV === 'preview') return true
+  return process.env.ENABLE_TIMEOFF_DEMO === 'true'
+}
+
 function timeOffLoginPage() {
+  const demoLink = shouldBuildDemo()
+    ? ' <a class="inline-link" href="/employee-time-off/demo/">Try the demo instead &rarr;</a>'
+    : ''
   const content = `
 <div class="tof-wrap">
   <div class="tof-login-card">
@@ -824,7 +842,7 @@ function timeOffLoginPage() {
       <button class="btn btn-primary btn-block" type="submit" style="width:100%">Sign in</button>
       <div class="tof-error" id="loginError"></div>
     </form>
-    <p class="tof-muted" style="margin-top:18px">No real database is connected yet, so sign-in won\u2019t work for real accounts. <a class="inline-link" href="/employee-time-off/demo/">Try the demo instead &rarr;</a></p>
+    <p class="tof-muted" style="margin-top:18px">No real database is connected yet, so sign-in won\u2019t work for real accounts.${demoLink}</p>
   </div>
 </div>
 <script type="module" src="/js/timeoff-login.js"></script>
@@ -857,7 +875,7 @@ function timeOffEmployeePage() {
         <div class="tof-field"><label for="startDate">Start date</label><input id="startDate" name="startDate" type="date" required></div>
         <div class="tof-field"><label for="endDate">End date</label><input id="endDate" name="endDate" type="date" required></div>
       </div>
-      <p class="tof-muted">Sick leave never asks for a reason. For a same-day sick absence, also call or text Bryson directly, since this form alone may not reach him in time.</p>
+      <p class="tof-muted">Weekends are never counted as leave — only Monday through Friday in your date range uses PTO/sick hours. Sick leave never asks for a reason. For a same-day sick absence, also call or text Bryson directly, since this form alone may not reach him in time.</p>
       <button class="btn btn-primary" type="submit">Submit request</button>
       <div class="tof-error" id="requestError"></div>
       <div id="requestWarnings"></div>
@@ -890,8 +908,8 @@ function timeOffAdminPage() {
   <div class="tof-card">
     <h2>Pending requests</h2>
     <table class="tof-table">
-      <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Hours</th><th></th></tr></thead>
-      <tbody id="pendingBody"><tr><td colspan="5" class="tof-muted">Loading…</td></tr></tbody>
+      <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Hours</th><th>Flags</th><th></th></tr></thead>
+      <tbody id="pendingBody"><tr><td colspan="6" class="tof-muted">Loading…</td></tr></tbody>
     </table>
   </div>
   <div class="tof-card">
@@ -916,8 +934,8 @@ function timeOffAdminPage() {
         <div class="tof-field"><label>Display name</label><input name="displayName" required></div>
         <div class="tof-field"><label>Email</label><input name="email" type="email" required></div>
         <div class="tof-field"><label>Hire date</label><input name="hireDate" type="date" required></div>
-        <div class="tof-field"><label>Starting PTO hours</label><input name="ptoBalanceHours" type="number" value="0"></div>
-        <div class="tof-field"><label>Starting sick hours</label><input name="sickBalanceHours" type="number" value="0"></div>
+        <div class="tof-field"><label>Starting PTO hours</label><input name="ptoBalanceHours" type="number" step="0.01" value="0"></div>
+        <div class="tof-field"><label>Starting sick hours</label><input name="sickBalanceHours" type="number" step="0.01" value="0"></div>
       </div>
       <button class="btn btn-primary" type="submit">Create employee</button>
       <div class="tof-muted" id="addEmployeeResult" style="margin-top:8px"></div>
@@ -929,6 +947,30 @@ function timeOffAdminPage() {
   write(
     'employee-time-off/admin/index.html',
     noindexLayout({ title: 'Time Off Admin | Rain Drains', description: 'Private time-off admin dashboard.', path: '/employee-time-off/admin/', content })
+  )
+}
+
+function timeOffChangePasswordPage() {
+  const content = `
+<div class="tof-wrap">
+  <div class="tof-login-card">
+    <h1>Set your password</h1>
+    <p class="sub">A password change is required before you can continue.</p>
+    <form id="changePasswordForm">
+      <div class="tof-field" id="currentPasswordRow"><label for="currentPassword">Current password</label><input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password"></div>
+      <div class="tof-field"><label for="newPassword">New password</label><input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="10" required></div>
+      <div class="tof-field"><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" name="confirmNewPassword" type="password" autocomplete="new-password" minlength="10" required></div>
+      <button class="btn btn-primary btn-block" type="submit" style="width:100%">Save password</button>
+      <div class="tof-error" id="changePasswordError"></div>
+      <div class="tof-muted" id="changePasswordSuccess"></div>
+    </form>
+  </div>
+</div>
+<script type="module" src="/js/timeoff-change-password.js"></script>
+`
+  write(
+    'employee-time-off/change-password/index.html',
+    noindexLayout({ title: 'Set Your Password | Rain Drains', description: 'Private employee time-off password change.', path: '/employee-time-off/change-password/', content })
   )
 }
 
@@ -1028,16 +1070,15 @@ function main() {
   // Employee time-off (private, unlisted, noindex — see the comment above
   // these functions' definitions). The real login/employee/admin pages
   // always build, since they fail closed with a clear banner when no
-  // database is configured; the fake-data demo builds ONLY when
-  // ENABLE_TIMEOFF_DEMO=true is set at build time. That env var must never
-  // be set in the production Vercel project — only (if at all) on this
-  // preview branch's own Vercel project settings, scoped to Preview, so
-  // the demo is structurally absent from any production build regardless
-  // of what later gets merged.
+  // database is configured; the fake-data demo builds based on
+  // shouldBuildDemo() above — on Vercel Preview it's always on, on Vercel
+  // Production it's always off (even if ENABLE_TIMEOFF_DEMO is set by
+  // mistake), and locally it's controlled by that flag.
   timeOffLoginPage()
   timeOffEmployeePage()
   timeOffAdminPage()
-  if (process.env.ENABLE_TIMEOFF_DEMO === 'true') {
+  timeOffChangePasswordPage()
+  if (shouldBuildDemo()) {
     timeOffDemoPage()
   }
 
@@ -1052,8 +1093,9 @@ function main() {
   cpSync(join(ROOT, 'src/timeoff-login.js'), join(DIST, 'js/timeoff-login.js'))
   cpSync(join(ROOT, 'src/timeoff-employee.js'), join(DIST, 'js/timeoff-employee.js'))
   cpSync(join(ROOT, 'src/timeoff-admin.js'), join(DIST, 'js/timeoff-admin.js'))
+  cpSync(join(ROOT, 'src/timeoff-change-password.js'), join(DIST, 'js/timeoff-change-password.js'))
   cpSync(join(ROOT, 'src/timeoff/rules.js'), join(DIST, 'js/timeoff/rules.js'))
-  if (process.env.ENABLE_TIMEOFF_DEMO === 'true') {
+  if (shouldBuildDemo()) {
     cpSync(join(ROOT, 'src/timeoff-demo.js'), join(DIST, 'js/timeoff-demo.js'))
   }
   if (existsSync(join(ROOT, 'src/favicon.svg'))) {

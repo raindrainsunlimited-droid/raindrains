@@ -20,14 +20,14 @@ export default withErrorHandling(async (req, res) => {
   }
 
   const employee = await storage.getEmployeeByUsername(username)
-  const ok = employee && (await verifyPassword(password, employee.password_hash))
+  const ok = employee && (await verifyPassword(password, employee.passwordHash))
 
   await storage.recordLoginAttempt({ username, succeeded: Boolean(ok), ip })
 
   if (!ok) return sendJson(res, 401, { error: 'invalid_credentials' })
 
-  const sessionCookie = createSessionCookie({ subjectId: employee.id, role: employee.role })
+  const sessionCookie = createSessionCookie({ subjectId: employee.id, role: employee.role, sessionVersion: employee.sessionVersion })
   const { token: csrfToken, cookie: csrfCookie } = createCsrfCookie()
   res.setHeader('Set-Cookie', [sessionCookie, csrfCookie])
-  sendJson(res, 200, { ok: true, role: employee.role, displayName: employee.display_name, csrfToken })
+  sendJson(res, 200, { ok: true, role: employee.role, displayName: employee.displayName, mustChangePassword: employee.mustChangePassword, csrfToken })
 })

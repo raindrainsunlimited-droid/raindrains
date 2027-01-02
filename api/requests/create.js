@@ -1,27 +1,26 @@
 import { getStorage } from '../_lib/storage.js'
-import { requireRole, assertCsrf } from '../_lib/auth.js'
+import { requireActiveSession } from '../_lib/auth.js'
 import { withErrorHandling, sendJson } from '../_lib/http.js'
-import { validateRequest, computeAvailableBalance } from '../../src/timeoff/rules.js'
+import { validateRequest, computeAvailableBalance, todayInEastern } from '../../src/timeoff/rules.js'
 
 export default withErrorHandling(async (req, res) => {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'method_not_allowed' })
 
-  // Always derive "who is this" from the verified session — never from the
-  // request body — so an employee cannot submit a request as someone else.
-  const session = requireRole(req, 'employee')
-  assertCsrf(req)
+  // Always derive "who is this" from the verified, freshly-rechecked
+  // session — never from the request body — so an employee cannot submit
+  // a request as someone else, and a just-deactivated employee can't slip
+  // one in before their 12-hour cookie would otherwise expire.
+  const { session, employee, storage } = await requireActiveSession(req, getStorage, 'employee', { csrf: true })
 
   const { type, startDate, endDate, hoursPerDay } = req.body || {}
-  const storage = await getStorage()
-  const employee = await storage.getEmployeeById(session.subjectId)
-  if (!employee) return sendJson(res, 404, { error: 'employee_not_found' })
 
   const existing = await storage.listRequestsForEmployee(employee.id)
-  const storedBalanceHours = type === 'pto' ? employee.pto_balance_hours : employee.sick_balance_hours
+  const storedBalanceHours = type === 'pto' ? employee.ptoBalanceHours : employee.sickBalanceHours
   const availableBalanceHours = computeAvailableBalance({
     storedBalanceHours,
-    otherRequests: existing.map((r) => ({ id: r.id, type: r.type, status: r.status, totalHours: r.total_hours })),
+    otherRequests: existing,
     type,
+    balancesAsOf: employee.balancesAsOf,
   })
 
   const result = validateRequest({
@@ -29,8 +28,8 @@ export default withErrorHandling(async (req, res) => {
     startDate,
     endDate,
     hoursPerDay,
-    submittedOn: new Date().toISOString().slice(0, 10),
-    hireDate: employee.hire_date,
+    submittedOn: todayInEastern(),
+    hireDate: employee.hireDate,
     availableBalanceHours,
   })
 
@@ -46,10 +45,12 @@ export default withErrorHandling(async (req, res) => {
   })
 
   // Best-effort notification: a missing/misconfigured email setup should
-  // not block the request itself from being recorded.
+  // not block the request itself from being recorded. Includes the same
+  // warnings the employee just saw, so Bryson sees them too, not just the
+  // employee (they are otherwise never persisted anywhere).
   try {
     const { sendNewRequestNotification } = await import('../_lib/email.js')
-    await sendNewRequestNotification({ employeeName: employee.display_name, type, startDate, endDate, totalHours: result.totalHours })
+    await sendNewRequestNotification({ employeeName: employee.displayName, type, startDate, endDate, totalHours: result.totalHours, warnings: result.warnings })
   } catch (err) {
     console.error('Admin notification email failed:', err.message)
   }
