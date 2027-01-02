@@ -203,14 +203,42 @@ function renderAdminView() {
     </div>
     <div class="tof-card">
       <h2>Employees &amp; balances</h2>
-      <table class="tof-table"><thead><tr><th>Name</th><th>Hired</th><th>PTO stored</th><th>Sick stored</th></tr></thead>
-      <tbody>${state.employees.map((e) => `<tr><td>${escapeHtml(e.displayName)}</td><td>${e.hireDate}</td><td>${e.ptoBalanceHours}h</td><td>${e.sickBalanceHours}h</td></tr>`).join('')}</tbody></table>
-      <p class="tof-muted" style="margin-top:10px">In the real app, balances are editable here by Bryson by hand after each payroll run. This demo's balances are read-only — reset the demo to start over.</p>
+      <p class="tof-muted">Try the after-payroll step here: update an employee's stored PTO/sick hours and the "balances as of" date, the same as the real app.</p>
+      <table class="tof-table"><thead><tr><th>Name</th><th>Hired</th><th>Balances</th></tr></thead>
+      <tbody>${state.employees
+        .map(
+          (e) => `<tr>
+            <td>${escapeHtml(e.displayName)}</td>
+            <td>${e.hireDate}</td>
+            <td>
+              <div class="tof-muted">PTO: ${e.ptoBalanceHours}h stored / Sick: ${e.sickBalanceHours}h stored</div>
+              <form data-demo-balances-for="${e.id}" class="tof-grid-2" style="margin-top:8px">
+                <input type="number" step="0.01" name="ptoBalanceHours" placeholder="PTO hrs" value="${e.ptoBalanceHours}" required>
+                <input type="number" step="0.01" name="sickBalanceHours" placeholder="Sick hrs" value="${e.sickBalanceHours}" required>
+                <input type="date" name="balancesAsOf" value="${e.balancesAsOf}" required title="Last day of the pay period these balances include, not the day you're entering this">
+                <button class="btn btn-ghost" type="submit">Save balances</button>
+              </form>
+            </td>
+          </tr>`
+        )
+        .join('')}</tbody></table>
     </div>
   `
 
   viewEl.querySelectorAll('[data-approve]').forEach((btn) => btn.addEventListener('click', () => decide(btn.dataset.approve, 'approved')))
   viewEl.querySelectorAll('[data-deny]').forEach((btn) => btn.addEventListener('click', () => decide(btn.dataset.deny, 'denied')))
+  viewEl.querySelectorAll('[data-demo-balances-for]').forEach((formEl) =>
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const employee = state.employees.find((emp) => emp.id === formEl.dataset.demoBalancesFor)
+      if (!employee) return
+      employee.ptoBalanceHours = Number(formEl.ptoBalanceHours.value)
+      employee.sickBalanceHours = Number(formEl.sickBalanceHours.value)
+      employee.balancesAsOf = formEl.balancesAsOf.value
+      saveState(state)
+      renderAdminView()
+    })
+  )
 }
 
 function decide(requestId, status) {

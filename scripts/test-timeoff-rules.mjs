@@ -187,39 +187,69 @@ check('addDays forward', addDays('2027-01-01', 90) === '2027-04-01')
   check('Fri-Mon PTO totalHours = 16 (2 workdays x 8h, not 4 calendar days)', spanning.totalHours === 16)
 }
 
-// --- computeAvailableBalance: balancesAsOf/decidedAt cutoff (bug #2) ---
+// --- computeAvailableBalance: balancesAsOf cutoff is about LEAVE DAYS, not
+// decision date (bug #2, rewritten after the first fix was itself wrong -
+// see the 5 scenarios below, each one taken directly from the report that
+// caught the original decided-date-only version) ---
 {
-  const pending = { id: 'p1', type: 'pto', status: 'pending', totalHours: 16 }
+  const pending = { id: 'p1', type: 'pto', status: 'pending', startDate: '2027-06-01', endDate: '2027-06-02', hoursPerDay: 8, totalHours: 16 }
   check(
-    'A pending request always counts against the balance, regardless of balancesAsOf',
-    computeAvailableBalance({ storedBalanceHours: 80, otherRequests: [pending], type: 'pto', balancesAsOf: '2026-12-01' }) === 64
+    'A pending request always counts in full against the balance, regardless of balancesAsOf or its own dates',
+    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [pending], type: 'pto', balancesAsOf: '2027-01-06' }) === 24
   )
 
-  const decidedBeforeCutoff = { id: 'p2', type: 'pto', status: 'approved', totalHours: 16, decidedAt: '2026-11-01T10:00:00.000Z' }
+  // Scenario 1: 40h stored, Feb 8-12 PTO (40h, all 5 workdays) approved
+  // Jan 5, balances saved as of Jan 6 -> must return 0, not 40.
+  const scenario1 = { id: 's1', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40, decidedAt: '2027-01-05T12:00:00.000Z' }
   check(
-    'An approved request decided BEFORE balancesAsOf is assumed already baked into the stored number, so it must not be subtracted again',
-    computeAvailableBalance({ storedBalanceHours: 80, otherRequests: [decidedBeforeCutoff], type: 'pto', balancesAsOf: '2026-12-01' }) === 80
+    'Scenario 1: leave entirely after the cutoff is fully subtracted even though it was decided before the cutoff',
+    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [scenario1], type: 'pto', balancesAsOf: '2027-01-06' }) === 0
   )
 
-  const decidedAfterCutoff = { id: 'p3', type: 'pto', status: 'approved', totalHours: 16, decidedAt: '2026-12-15T10:00:00.000Z' }
+  // Scenario 2: approving a future-dated pending request on the same day as
+  // balancesAsOf must not un-reserve its hours.
+  const scenario2 = { id: 's2', type: 'pto', status: 'approved', startDate: '2027-06-01', endDate: '2027-06-02', hoursPerDay: 8, totalHours: 16, decidedAt: '2027-01-06T18:00:00.000Z' }
   check(
-    'An approved request decided AFTER balancesAsOf is not yet reflected, so it must still be subtracted',
-    computeAvailableBalance({ storedBalanceHours: 80, otherRequests: [decidedAfterCutoff], type: 'pto', balancesAsOf: '2026-12-01' }) === 64
+    'Scenario 2: approving a future-dated request on the cutoff day itself still counts it in full',
+    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [scenario2], type: 'pto', balancesAsOf: '2027-01-06' }) === 24
   )
 
-  // Judgment call, documented here: whether a request DOUBLE counts depends
-  // entirely on when it was DECIDED relative to balancesAsOf, never on
-  // whether its leave DATES happen to fall before/after that cutoff.
-  const decidedAfterCutoffButLeaveDatesBeforeIt = { id: 'p4', type: 'pto', status: 'approved', totalHours: 16, decidedAt: '2026-12-10T00:00:00.000Z' }
+  // Scenario 3: 8h taken Jan 4, approved Dec 15, balance updated to 32 as
+  // of Jan 6 -> stays 32 (already baked in: decided before the cutoff AND
+  // the leave day itself is on/before the cutoff).
+  const scenario3 = { id: 's3', type: 'pto', status: 'approved', startDate: '2027-01-04', endDate: '2027-01-04', hoursPerDay: 8, totalHours: 8, decidedAt: '2026-12-15T12:00:00.000Z' }
   check(
-    'Decision timing (not leave dates) drives the cutoff: a request whose leave already happened before balancesAsOf still counts if it was DECIDED after balancesAsOf',
-    computeAvailableBalance({ storedBalanceHours: 80, otherRequests: [decidedAfterCutoffButLeaveDatesBeforeIt], type: 'pto', balancesAsOf: '2026-12-01' }) === 64
+    'Scenario 3: a leave day on/before the cutoff, decided before the cutoff, is already reflected and must not be subtracted again',
+    computeAvailableBalance({ storedBalanceHours: 32, otherRequests: [scenario3], type: 'pto', balancesAsOf: '2027-01-06' }) === 32
   )
 
-  const noDecidedAtInfo = { id: 'p5', type: 'pto', status: 'approved', totalHours: 16 } // e.g. the demo, which never tracks decidedAt
+  // Scenario 4: a 4-workday request (Jan 5-8) decided on/before the Jan 6
+  // cutoff counts only the 2 days strictly after it (Jan 7-8).
+  const scenario4 = { id: 's4', type: 'pto', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-08', hoursPerDay: 8, totalHours: 32, decidedAt: '2027-01-05T09:00:00.000Z' }
   check(
-    'With no decidedAt info at all (e.g. the demo), approved requests always count - falls back to the simpler pre-existing behavior',
-    computeAvailableBalance({ storedBalanceHours: 80, otherRequests: [noDecidedAtInfo], type: 'pto', balancesAsOf: '2026-12-01' }) === 64
+    'Scenario 4: a request straddling the cutoff only counts the workdays strictly after it, once decided on/before the cutoff',
+    computeAvailableBalance({ storedBalanceHours: 100, otherRequests: [scenario4], type: 'pto', balancesAsOf: '2027-01-06' }) === 100 - 16
+  )
+
+  // Scenario 5: sick leave for Jan 5 (on/before the Jan 6 cutoff), but
+  // approved Jan 7 (after the cutoff) -> still counts, since balancesAsOf
+  // could not have reflected a decision made after it.
+  const scenario5 = { id: 's5', type: 'sick', status: 'approved', startDate: '2027-01-05', endDate: '2027-01-05', hoursPerDay: 8, totalHours: 8, decidedAt: '2027-01-07T09:00:00.000Z' }
+  check(
+    'Scenario 5: a leave day on/before the cutoff is still subtracted if it was decided AFTER the cutoff',
+    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [scenario5], type: 'sick', balancesAsOf: '2027-01-06' }) === 32
+  )
+
+  const denied = { id: 'd1', type: 'pto', status: 'denied', startDate: '2027-02-08', endDate: '2027-02-12', hoursPerDay: 8, totalHours: 40, decidedAt: '2027-01-05T12:00:00.000Z' }
+  check(
+    'A denied request never counts, regardless of its dates or decidedAt',
+    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [denied], type: 'pto', balancesAsOf: '2027-01-06' }) === 40
+  )
+
+  const noCutoffInfo = { id: 'p5', type: 'pto', status: 'approved', startDate: '2027-02-08', endDate: '2027-02-08', hoursPerDay: 8, totalHours: 8, decidedAt: '2020-01-01T00:00:00.000Z' }
+  check(
+    'With balancesAsOf omitted entirely (e.g. the demo, or legacy data), approved requests always count in full - the simpler pre-existing fallback',
+    computeAvailableBalance({ storedBalanceHours: 40, otherRequests: [noCutoffInfo], type: 'pto', balancesAsOf: null }) === 32
   )
 }
 

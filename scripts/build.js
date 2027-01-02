@@ -921,6 +921,7 @@ function timeOffAdminPage() {
   </div>
   <div class="tof-card">
     <h2>Employees</h2>
+    <p class="tof-muted">When you edit a "Balances as of" date below, it means the last day of the pay period these stored PTO/sick hours include - not today's date.</p>
     <table class="tof-table">
       <thead><tr><th>Name</th><th>Hired</th><th>Balances</th><th></th></tr></thead>
       <tbody id="employeesBody"></tbody>
@@ -936,6 +937,7 @@ function timeOffAdminPage() {
         <div class="tof-field"><label>Hire date</label><input name="hireDate" type="date" required></div>
         <div class="tof-field"><label>Starting PTO hours</label><input name="ptoBalanceHours" type="number" step="0.01" value="0"></div>
         <div class="tof-field"><label>Starting sick hours</label><input name="sickBalanceHours" type="number" step="0.01" value="0"></div>
+        <div class="tof-field"><label>Balances as of</label><input name="balancesAsOf" type="date" required title="Last day of the pay period these starting balances include - not the day you're entering this. For a current employee entered with today's real balances, use today, not their hire date."></div>
       </div>
       <button class="btn btn-primary" type="submit">Create employee</button>
       <div class="tof-muted" id="addEmployeeResult" style="margin-top:8px"></div>

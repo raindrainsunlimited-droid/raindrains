@@ -14,6 +14,7 @@
 import crypto from 'node:crypto'
 import { getStorage } from '../api/_lib/storage.js'
 import { hashPassword } from '../api/_lib/auth.js'
+import { todayInEastern } from '../src/timeoff/rules.js'
 
 const [username, displayName, email] = process.argv.slice(2)
 if (!username || !displayName || !email) {
@@ -40,10 +41,10 @@ const admin = await storage.createEmployee({
   displayName,
   email,
   role: 'admin',
-  hireDate: new Date().toISOString().slice(0, 10),
+  hireDate: todayInEastern(),
   ptoBalanceHours: 0,
   sickBalanceHours: 0,
-  balancesAsOf: new Date().toISOString().slice(0, 10),
+  balancesAsOf: todayInEastern(),
 })
 
 console.log(`Admin account created: ${admin.username} (id ${admin.id})`)

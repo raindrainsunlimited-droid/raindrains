@@ -51,14 +51,26 @@ export function addDays(iso, days) {
   return d.toISOString().slice(0, 10)
 }
 
+// Converts any timestamp (a Date, an ISO string, or anything `new Date()`
+// accepts) to its America/New_York calendar date, as a yyyy-mm-dd string.
+// This is the one shared place that does this conversion - every caller
+// that needs "what Eastern calendar date did this timestamp fall on"
+// (createdAt, decidedAt, "now") must go through this, never
+// `String(x).slice(0, 10)` on a UTC timestamp, which silently gives the
+// wrong day whenever it's already evening in UTC-ahead Eastern time.
+export function toEasternDate(timestamp) {
+  const d = timestamp instanceof Date ? timestamp : new Date(timestamp)
+  // en-CA formats as yyyy-mm-dd, which is exactly what the rest of this
+  // file expects - no manual string rearranging needed.
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(d)
+}
+
 // "Today" as a yyyy-mm-dd string in America/New_York, not the server's or
 // browser's local/UTC clock. Same-day sick leave and the 14-day PTO notice
 // check both depend on this being correct in the evening Eastern time, when
 // UTC has already rolled over to the next calendar day.
 export function todayInEastern() {
-  // en-CA formats as yyyy-mm-dd, which is exactly what the rest of this
-  // file expects - no manual string rearranging needed.
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+  return toEasternDate(new Date())
 }
 
 /**
@@ -119,38 +131,65 @@ export function validateRequest({ type, startDate, endDate, hoursPerDay, submitt
   return { valid: true, errors, warnings, totalHours }
 }
 
+// Splits the Mon-Fri workdays in [startIso, endIso] by whether each falls
+// strictly after `cutoffIso` or on/before it. Used by computeAvailableBalance
+// to figure out how much of an approved request's hours QuickBooks-style
+// accounting would or wouldn't have already reflected as of that cutoff.
+function splitWorkdaysByCutoff(startIso, endIso, cutoffIso) {
+  let after = 0
+  let onOrBefore = 0
+  let cursor = parseIsoDate(startIso)
+  const end = parseIsoDate(endIso)
+  while (cursor.getTime() <= end.getTime()) {
+    const dow = cursor.getUTCDay() // 0 = Sunday, 6 = Saturday
+    if (dow !== 0 && dow !== 6) {
+      const iso = cursor.toISOString().slice(0, 10)
+      if (iso > cutoffIso) after++
+      else onOrBefore++
+    }
+    cursor = new Date(cursor.getTime() + 86400000)
+  }
+  return { after, onOrBefore }
+}
+
 /**
  * Computes the available balance for a leave type: the stored balance minus
  * hours already committed to OTHER requests of the same type that are not
  * yet reflected in that stored balance.
  *
- * - Pending requests always count (they're never reflected in any stored
- *   balance yet, by definition).
- * - Approved requests count UNLESS they were decided on or before
- *   `balancesAsOf` - Bryson enters balances by hand after payroll, and an
- *   approved request decided before that cutoff is assumed to already be
- *   baked into the number he typed in. One decided AFTER the cutoff has not
- *   been accounted for yet, so it still needs to be subtracted here.
- * - Whether a request's *leave dates* span the cutoff is irrelevant to this
- *   calculation - only when it was DECIDED matters, since that's what
- *   determines whether Bryson's manual balance update could have already
- *   included it.
- * - If a request has no `decidedAt` (e.g. the demo, which doesn't track
- *   decision timestamps) or `balancesAsOf` is omitted, approved requests of
- *   that type always count, matching the simpler pre-existing behavior.
+ * The cutoff is about the LEAVE DAYS, not when a request was decided -
+ * QuickBooks (and any real payroll process) only reduces a balance once the
+ * time off is actually taken and paid, not on whatever day Bryson happened
+ * to click "approve". So for each approved request:
+ *   - Workdays strictly AFTER balancesAsOf always count (that time hasn't
+ *     been taken yet as of the cutoff, so it can't be reflected yet).
+ *   - Workdays ON OR BEFORE balancesAsOf only count if the request was
+ *     DECIDED (in Eastern time) after balancesAsOf too - if it was decided
+ *     before/on the cutoff, Bryson's manually-entered balance is assumed to
+ *     already account for it; if decided after, it couldn't have been
+ *     reflected yet even though the leave itself already happened.
+ *
+ * - Pending requests always count in full, regardless of dates - they're
+ *   never reflected in any stored balance yet, by definition.
+ * - Denied requests never count.
+ * - If `balancesAsOf` is missing, or a given request has no `decidedAt`
+ *   (e.g. legacy data), fall back to counting that request's full hours -
+ *   the simpler pre-existing behavior, applied conservatively.
  */
 export function computeAvailableBalance({ storedBalanceHours, otherRequests, type, excludeRequestId, balancesAsOf }) {
   const committed = (otherRequests || [])
     .filter((r) => r.type === type)
     .filter((r) => !excludeRequestId || r.id !== excludeRequestId)
-    .filter((r) => {
-      if (r.status === 'pending') return true
-      if (r.status !== 'approved') return false
-      if (!balancesAsOf || !r.decidedAt) return true // no cutoff info available - always count, old behavior
-      const decidedDateOnly = String(r.decidedAt).slice(0, 10)
-      return decidedDateOnly > balancesAsOf // decided AFTER the cutoff -> not yet reflected -> still counts
-    })
-    .reduce((sum, r) => sum + r.totalHours, 0)
+    .reduce((sum, r) => {
+      if (r.status === 'pending') return sum + r.totalHours
+      if (r.status !== 'approved') return sum // denied (or anything else) never counts
+      if (!balancesAsOf || !r.decidedAt) return sum + r.totalHours // no cutoff info - old simple behavior
+
+      const { after, onOrBefore } = splitWorkdaysByCutoff(r.startDate, r.endDate, balancesAsOf)
+      const decidedAfterCutoff = toEasternDate(r.decidedAt) > balancesAsOf
+      const hours = after * r.hoursPerDay + (decidedAfterCutoff ? onOrBefore * r.hoursPerDay : 0)
+      return sum + hours
+    }, 0)
   return storedBalanceHours - committed
 }
 
@@ -174,7 +213,7 @@ export function recomputeRequestWarnings({ request, employee, otherRequestsForEm
     startDate: request.startDate,
     endDate: request.endDate,
     hoursPerDay: request.hoursPerDay,
-    submittedOn: String(request.createdAt || request.startDate).slice(0, 10),
+    submittedOn: request.createdAt ? toEasternDate(request.createdAt) : request.startDate,
     hireDate: employee.hireDate,
     availableBalanceHours,
   })

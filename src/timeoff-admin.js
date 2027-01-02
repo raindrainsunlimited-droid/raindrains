@@ -75,7 +75,7 @@ function renderEmployees() {
           <form data-balances-for="${e.id}" class="tof-grid-2" style="margin-top:8px">
             <input type="number" step="0.01" name="ptoBalanceHours" placeholder="PTO hrs" value="${e.ptoBalanceHours}" required>
             <input type="number" step="0.01" name="sickBalanceHours" placeholder="Sick hrs" value="${e.sickBalanceHours}" required>
-            <input type="date" name="balancesAsOf" value="${String(e.balancesAsOf).slice(0, 10)}" required>
+            <input type="date" name="balancesAsOf" value="${String(e.balancesAsOf).slice(0, 10)}" required title="Last day of the pay period these balances include, not the day you're entering this">
             <input type="date" name="hireDate" value="${String(e.hireDate).slice(0, 10)}" required title="Hire date">
             <button class="btn btn-ghost" type="submit">Save balances</button>
           </form>
@@ -153,7 +153,7 @@ addEmployeeForm.addEventListener('submit', async (e) => {
         hireDate: addEmployeeForm.hireDate.value,
         ptoBalanceHours: Number(addEmployeeForm.ptoBalanceHours.value || 0),
         sickBalanceHours: Number(addEmployeeForm.sickBalanceHours.value || 0),
-        balancesAsOf: addEmployeeForm.hireDate.value,
+        balancesAsOf: addEmployeeForm.balancesAsOf.value,
       },
     })
     addEmployeeResult.textContent = `Created. Temporary password: ${result.temporaryPassword} (share this directly, not by email). They'll be required to set their own password at next sign-in.`

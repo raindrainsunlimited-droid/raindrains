@@ -179,6 +179,19 @@ class PostgresStorage {
 }
 
 let cachedPool = null
+let testPoolOverride = null
+
+// Test-only seam: lets scripts/test-timeoff-db-integration.mjs point every
+// *real, unmodified* /api handler's bare `getStorage()` call at a PGlite
+// instance instead of a real `pg` Pool, without the handlers themselves
+// knowing or caring. Nothing in production code calls this - it's not
+// exported from anywhere handlers import from except directly by the test
+// file - and isStorageConfigured()/DATABASE_URL are irrelevant once it's
+// set, by design, so the test doesn't need a fake DATABASE_URL value sitting
+// in the environment.
+export function __setTestStoragePool(pool) {
+  testPoolOverride = pool
+}
 
 // `poolOverride` exists ONLY so tests can inject a PGlite (in-memory
 // Postgres) instance in place of a real `pg` Pool - see
@@ -186,6 +199,7 @@ let cachedPool = null
 // this; every real caller in /api calls getStorage() with no arguments.
 export async function getStorage(poolOverride) {
   if (poolOverride) return new PostgresStorage(poolOverride)
+  if (testPoolOverride) return new PostgresStorage(testPoolOverride)
 
   if (!isStorageConfigured()) throw new NotConfiguredError(['DATABASE_URL'])
   if (!cachedPool) {
